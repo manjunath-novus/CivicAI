@@ -1,5 +1,7 @@
 from fastapi import Depends, HTTPException, status
 
+from ..services.chatbot_service import ChatbotService
+
 from fastapi.security import OAuth2PasswordBearer
 
 from jwt.exceptions import InvalidTokenError
@@ -232,3 +234,9 @@ def get_complaint_service(
 
         assignment=assignment_service
     )
+
+def get_chatbot_service(
+    db: Session = Depends(get_db)
+) -> ChatbotService:
+
+    return ChatbotService(db)
