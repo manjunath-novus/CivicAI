@@ -14,6 +14,8 @@ from .complaint import (
     ComplaintStatus
 )
 
+from .status_history import ComplaintStatusHistory
+
 
 __all__ = [
 
@@ -29,5 +31,7 @@ __all__ = [
 
     "ComplaintPriority",
 
-    "ComplaintStatus"
+    "ComplaintStatus",
+
+    "ComplaintStatusHistory"
 ]
