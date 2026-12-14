@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
+import CategorySuggestion from '../components/CategorySuggestion'
 
 import {
   ArrowLeft,
@@ -199,6 +200,10 @@ export default function CreateComplaintPage() {
               </small>
             </div>
 
+            <CategorySuggestion
+                description={description}
+                onAccept={setCategory}
+            />
             <div className="form-field">
               <label htmlFor="address">
                 Location address

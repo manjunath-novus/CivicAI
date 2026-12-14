@@ -12,7 +12,7 @@ import ComplaintsPage from './pages/ComplaintsPage'
 import CreateComplaintPage from './pages/CreateComplaintPage'
 import ComplaintDetailsPage from './pages/ComplaintDetailsPage'
 
-import PlaceholderPage from './pages/PlaceholderPage'
+import ChatbotPage from './pages/ChatbotPage'
 import NotFoundPage from './pages/NotFoundPage'
 
 export default function App() {
@@ -61,10 +61,7 @@ export default function App() {
           <Route
             path="/chatbot"
             element={
-              <PlaceholderPage
-                title="AI Assistant"
-                description="Get help registering and tracking complaints."
-              />
+              <ChatbotPage />
             }
           />
         </Route>
