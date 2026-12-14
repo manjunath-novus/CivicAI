@@ -7,6 +7,11 @@ import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import DashboardPage from './pages/DashboardPage'
+
+import ComplaintsPage from './pages/ComplaintsPage'
+import CreateComplaintPage from './pages/CreateComplaintPage'
+import ComplaintDetailsPage from './pages/ComplaintDetailsPage'
+
 import PlaceholderPage from './pages/PlaceholderPage'
 import NotFoundPage from './pages/NotFoundPage'
 
@@ -40,12 +45,17 @@ export default function App() {
         >
           <Route
             path="/complaints"
-            element={
-              <PlaceholderPage
-                title="My Complaints"
-                description="Manage and track your grievances."
-              />
-            }
+            element={<ComplaintsPage />}
+          />
+
+          <Route
+            path="/complaints/new"
+            element={<CreateComplaintPage />}
+          />
+
+          <Route
+            path="/complaints/:id"
+            element={<ComplaintDetailsPage />}
           />
 
           <Route

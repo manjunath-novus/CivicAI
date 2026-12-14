@@ -105,6 +105,19 @@ function fillRegistration(
 beforeEach(() => {
   sessionStorage.clear()
   fetchMock.mockReset()
+
+fetchMock.mockImplementation(async (input) => {
+  const url = String(input)
+
+  if (url.includes('/complaints')) {
+    return jsonResponse({
+      items: [],
+      total: 0,
+    })
+  }
+
+  throw new Error(`Unexpected API request: ${url}`)
+})
   vi.stubGlobal('fetch', fetchMock)
 })
 
@@ -164,7 +177,7 @@ describe('CivicAI authentication', () => {
 
     expect(tokenStorage.get()).toBe('test-token')
 
-    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(2)
 
     const loginRequest = fetchMock.mock.calls[0][1]
 
