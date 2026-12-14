@@ -6,6 +6,13 @@ from jwt.exceptions import InvalidTokenError
 
 from sqlalchemy.orm import Session
 
+from ..repositories import ComplaintRepository
+
+from ..services import (
+    ComplaintService,
+    AssignmentService
+)
+
 from ..core.config import get_settings
 
 from ..core.security import decode_access_token
@@ -195,3 +202,33 @@ require_admin_or_officer = require_roles(
 
     UserRole.OFFICER
 )
+
+# ==========================================
+# COMPLAINT SERVICE DEPENDENCY
+# ==========================================
+
+
+def get_complaint_service(
+    db: Session = Depends(get_db)
+) -> ComplaintService:
+
+    """Construct a complaint service using a shared database session."""
+
+    complaint_repository = ComplaintRepository(db)
+
+    user_repository = UserRepository(db)
+
+    department_repository = DepartmentRepository(db)
+
+    assignment_service = AssignmentService(
+        department_repository
+    )
+
+    return ComplaintService(
+
+        complaints=complaint_repository,
+
+        users=user_repository,
+
+        assignment=assignment_service
+    )

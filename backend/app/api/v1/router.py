@@ -1,5 +1,7 @@
 from fastapi import APIRouter
 
+from .complaints import router as complaint_router
+
 from .health import router as health_router
 
 from .auth import router as auth_router
@@ -51,4 +53,8 @@ api_router.include_router(
 
 api_router.include_router(
     officer_router
+)
+
+api_router.include_router(
+    complaint_router
 )
