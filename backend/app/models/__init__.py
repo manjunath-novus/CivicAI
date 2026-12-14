@@ -14,6 +14,14 @@ from .complaint import (
     ComplaintStatus
 )
 
+from .conversation import (
+    Conversation,
+    ConversationMessage,
+    ConversationIntent,
+    ConversationState,
+    MessageRole
+)
+
 from .status_history import ComplaintStatusHistory
 
 
