@@ -1397,3 +1397,99 @@ def test_api_other_citizen_status_update_denied(
     assert response.status_code == 200
 
     assert len(response.json()) == 4
+
+@pytest.fixture
+def citizen_headers(citizen_token):
+    return auth_headers(citizen_token)
+
+
+@pytest.fixture
+def other_citizen_headers(auth_client):
+    payload = {
+        "name": "Second Test Citizen",
+        "email": "second_api@example.com",
+        "phone": "9876530001",
+        "password": "SecondCitizen#2026"
+    }
+
+    response = auth_client.post(
+        "/api/v1/auth/register",
+        json=payload
+    )
+
+    assert response.status_code == 201
+
+    response = auth_client.post(
+        "/api/v1/auth/login",
+        data={
+            "username": payload["email"],
+            "password": payload["password"]
+        }
+    )
+
+    assert response.status_code == 200
+
+    return auth_headers(response.json()["access_token"])
+
+@pytest.fixture
+def officer_headers(auth_client, test_session_factory):
+
+    password = "ApiOfficer#2026"
+
+    with test_session_factory() as db:
+
+        officer = User(
+            name="API Test Officer",
+            email="api_officer@example.com",
+            phone="9876530002",
+            password_hash=hash_password(password),
+            role="officer",
+            department_id=1,
+            is_active=True
+        )
+
+        db.add(officer)
+        db.commit()
+
+    response = auth_client.post(
+        "/api/v1/auth/login",
+        data={
+            "username": "api_officer@example.com",
+            "password": password
+        }
+    )
+
+    assert response.status_code == 200
+
+    return auth_headers(response.json()["access_token"])
+
+@pytest.fixture
+def complaint_payload():
+    return {
+        "title": "Large pothole on main road",
+        "description": (
+            "A large pothole is causing problems "
+            "for vehicles and pedestrians."
+        ),
+        "category": "pothole",
+        "address": "Fictional Main Road, Bengaluru",
+        "latitude": 12.9716,
+        "longitude": 77.5946
+    }
+
+
+@pytest.fixture
+def created_complaint(
+    auth_client,
+    citizen_headers,
+    complaint_payload
+):
+    response = auth_client.post(
+        "/api/v1/complaints",
+        json=complaint_payload,
+        headers=citizen_headers
+    )
+
+    assert response.status_code == 201, response.text
+
+    return response.json()
