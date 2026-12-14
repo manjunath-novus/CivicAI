@@ -2,10 +2,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic_settings import (
-    BaseSettings,
-    SettingsConfigDict
-)
+from pydantic import Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 BASE_DIR = Path(__file__).resolve().parents[3]
@@ -15,7 +13,7 @@ class Settings(BaseSettings):
 
     APP_NAME: str = "CivicAI"
 
-    APP_VERSION: str = "0.1.0"
+    APP_VERSION: str = "0.2.0"
 
     APP_DESCRIPTION: str = (
         "AI-Powered Municipal Grievance Management System"
@@ -38,6 +36,24 @@ class Settings(BaseSettings):
         "http://127.0.0.1:5173"
     ]
 
+    DATABASE_URL: str = (
+        f"sqlite:///{(BASE_DIR / 'civicai.db').as_posix()}"
+    )
+
+    JWT_SECRET_KEY: SecretStr
+
+    JWT_ALGORITHM: Literal["HS256"] = "HS256"
+
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(
+        default=30,
+        gt=0,
+        le=1440
+    )
+
+    JWT_ISSUER: str = "civicai"
+
+    JWT_AUDIENCE: str = "civicai-api"
+
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",
         env_file_encoding="utf-8",
@@ -49,4 +65,11 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
 
-    return Settings()
+    settings = Settings()
+
+    if len(settings.JWT_SECRET_KEY.get_secret_value()) < 32:
+        raise ValueError(
+            "JWT_SECRET_KEY must contain at least 32 characters."
+        )
+
+    return settings

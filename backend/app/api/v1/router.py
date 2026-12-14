@@ -2,8 +2,53 @@ from fastapi import APIRouter
 
 from .health import router as health_router
 
+from .auth import router as auth_router
+
+from .departments import router as department_router
+
+from .admin import router as admin_router
+
+from .officers import router as officer_router
+
+
+# ==========================================
+# CENTRAL API ROUTER
+# ==========================================
+
 
 api_router = APIRouter()
 
 
-api_router.include_router(health_router)
+# System endpoints
+
+api_router.include_router(
+    health_router
+)
+
+
+# Authentication endpoints
+
+api_router.include_router(
+    auth_router
+)
+
+
+# Department endpoints
+
+api_router.include_router(
+    department_router
+)
+
+
+# Administrator endpoints
+
+api_router.include_router(
+    admin_router
+)
+
+
+# Officer endpoints
+
+api_router.include_router(
+    officer_router
+)
