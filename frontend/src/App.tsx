@@ -1,7 +1,12 @@
 import { Routes, Route } from 'react-router-dom'
 
 import PublicLayout from './layouts/PublicLayout'
+import ProtectedRoute from './components/ProtectedRoute'
+
 import HomePage from './pages/HomePage'
+import LoginPage from './pages/LoginPage'
+import RegisterPage from './pages/RegisterPage'
+import DashboardPage from './pages/DashboardPage'
 import PlaceholderPage from './pages/PlaceholderPage'
 import NotFoundPage from './pages/NotFoundPage'
 
@@ -13,43 +18,46 @@ export default function App() {
 
         <Route
           path="/login"
-          element={
-            <PlaceholderPage
-              title="Sign In"
-              description="Access your CivicAI account."
-            />
-          }
+          element={<LoginPage />}
         />
 
         <Route
           path="/register"
-          element={
-            <PlaceholderPage
-              title="Create an Account"
-              description="Register as a CivicAI citizen."
-            />
-          }
+          element={<RegisterPage />}
         />
 
-        <Route
-          path="/complaints"
-          element={
-            <PlaceholderPage
-              title="My Complaints"
-              description="Manage and track your grievances."
-            />
-          }
-        />
+        <Route element={<ProtectedRoute />}>
+          <Route
+            path="/dashboard"
+            element={<DashboardPage />}
+          />
+        </Route>
 
         <Route
-          path="/chatbot"
           element={
-            <PlaceholderPage
-              title="AI Assistant"
-              description="Get help registering and tracking complaints."
-            />
+            <ProtectedRoute roles={['citizen']} />
           }
-        />
+        >
+          <Route
+            path="/complaints"
+            element={
+              <PlaceholderPage
+                title="My Complaints"
+                description="Manage and track your grievances."
+              />
+            }
+          />
+
+          <Route
+            path="/chatbot"
+            element={
+              <PlaceholderPage
+                title="AI Assistant"
+                description="Get help registering and tracking complaints."
+              />
+            }
+          />
+        </Route>
 
         <Route path="*" element={<NotFoundPage />} />
       </Route>

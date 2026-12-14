@@ -735,3 +735,275 @@ h3 {
     animation: none !important;
   }
 }
+/* Authentication pages */
+
+.auth-page {
+  background: #f5f8fa;
+  min-height: 80vh;
+  padding: 55px 4%;
+  display: grid;
+  place-items: center;
+}
+
+.auth-shell {
+  display: grid;
+  grid-template-columns: 0.85fr 1fr;
+  width: min(940px, 100%);
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.auth-aside {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 45px;
+  color: white;
+  background:
+    radial-gradient(
+      ellipse at top right,
+      #0f766e,
+      transparent 65%
+    ),
+    var(--navy);
+}
+
+.auth-aside-icon {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 15px;
+  margin-bottom: 28px;
+}
+
+.auth-aside h2 {
+  font-size: 34px;
+  letter-spacing: -1px;
+  margin-bottom: 20px;
+}
+
+.auth-aside p {
+  color: #cbd5e1;
+  font-size: 15px;
+}
+
+.auth-aside-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 35px;
+  padding-top: 25px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 13px;
+  color: #99f6e4;
+}
+
+.auth-card {
+  padding: 40px;
+}
+
+.auth-card h1 {
+  font-size: 29px;
+  letter-spacing: -0.6px;
+}
+
+.auth-subtitle {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.auth-form {
+  display: grid;
+  gap: 17px;
+  margin-top: 27px;
+}
+
+.form-field {
+  display: grid;
+  gap: 7px;
+}
+
+.form-field label {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: white;
+  padding: 11px 13px;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.form-field small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.input-wrapper {
+  display: flex;
+  align-items: center;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding-inline: 12px;
+  color: var(--muted);
+}
+
+.input-wrapper:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.input-wrapper > svg {
+  flex-shrink: 0;
+}
+
+.input-wrapper input {
+  border: 0;
+  background: transparent;
+}
+
+.input-wrapper input:focus {
+  outline: 0;
+}
+
+.password-toggle {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  padding: 5px;
+}
+
+.auth-submit {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.form-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  padding: 12px;
+  border-radius: 8px;
+  margin-top: 17px;
+  font-size: 13px;
+}
+
+.auth-switch {
+  text-align: center;
+  margin-top: 24px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.auth-switch a {
+  color: var(--primary-dark);
+  font-weight: 700;
+}
+
+.auth-loading {
+  min-height: 50vh;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+/* Initial authenticated dashboard */
+
+.dashboard-page {
+  padding-block: 45px 70px;
+  min-height: 70vh;
+}
+
+.dashboard-page h1 {
+  margin-top: 15px;
+  font-size: clamp(28px, 4vw, 38px);
+}
+
+.dashboard-page > p {
+  margin-top: 10px;
+}
+
+.dashboard-profile {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-block: 28px;
+}
+
+.dashboard-profile .feature-icon {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.dashboard-profile p {
+  font-size: 14px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.dashboard-links {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.dashboard-links .feature-card:hover {
+  border-color: var(--primary);
+}
+
+@media (max-width: 760px) {
+  .auth-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-aside {
+    padding: 28px;
+  }
+
+  .auth-aside h2 {
+    font-size: 26px;
+  }
+
+  .auth-aside-note {
+    display: none;
+  }
+
+  .auth-card {
+    padding: 28px;
+  }
+
+  .dashboard-links {
+    grid-template-columns: 1fr;
+  }
+}
