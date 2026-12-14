@@ -398,3 +398,90 @@ CivicAI is under active development.
 The backend foundation, database management and authentication functionality have been implemented and tested.
 
 The next major development phase is municipal complaint management.
+
+---
+
+## Phase 3 — Municipal Complaint Management
+
+CivicAI provides a role-based municipal grievance management
+system that connects citizens, administrators and municipal
+officers through a structured complaint lifecycle.
+
+### Implemented Features
+
+- Authenticated municipal complaint registration.
+- Unique complaint tracking references.
+- Rule-based department routing.
+- Administrator-controlled officer assignment.
+- Complaint priority management.
+- Officer investigation and resolution workflows.
+- Citizen complaint closure and reopening.
+- Complaint status history and actor tracking.
+- Complaint searching, filtering and pagination.
+- Geographic coordinate validation.
+- Role-based and resource-level authorization.
+- Transaction rollback and data consistency protection.
+- Automated API integration and regression testing.
+
+### Complaint Lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pending
+    Pending --> Assigned
+    Pending --> Rejected
+    Assigned --> InProgress
+    Assigned --> Rejected
+    InProgress --> Resolved
+    InProgress --> Rejected
+    Resolved --> Closed
+    Resolved --> InProgress
+    Closed --> [*]
+    Rejected --> [*]
+```
+
+### Complaint API Overview
+
+| Module | Endpoints |
+|---|---:|
+| Citizen Complaint APIs | 6 |
+| Administrator Complaint APIs | 6 |
+| Municipal Officer Complaint APIs | 4 |
+| Total Complaint APIs | 16 |
+
+### Documentation
+
+- [Complaint Management Architecture](docs/complaint-management.md)
+- [Complaint REST API Reference](docs/complaint-api.md)
+- [Database Design](docs/database-design.md)
+- [Automated Testing Guide](docs/testing.md)
+- [Phase 3 Release Notes](docs/phase-3-release-notes.md)
+
+### Run Automated Tests
+
+```bash
+python -m pytest
+```
+
+Run end-to-end complaint integration tests:
+
+```bash
+python -m pytest backend/tests/test_complaint_e2e.py -v
+```
+
+Run security and reliability tests:
+
+```bash
+python -m pytest backend/tests/test_complaint_reliability.py -v
+```
+
+### Current Development Status
+
+- Phase 1: Project Foundation — Completed
+- Phase 2: Database and Authentication — Completed
+- Phase 3: Complaint Management — Completed
+- Phase 4: Intelligent Grievance Chatbot — Upcoming
+
+CivicAI is currently an educational municipal grievance
+management prototype. Demonstration accounts and complaints
+use fictional data. It is not an official municipal service.
