@@ -6,6 +6,8 @@ from .department_service import DepartmentService
 
 from .assignment_service import AssignmentService
 
+from .complaint_service import ComplaintService
+
 
 __all__ = [
 
@@ -13,5 +15,7 @@ __all__ = [
 
     "DepartmentService",
 
-    "AssignmentService"
+    "AssignmentService",
+
+    "ComplaintService"
 ]
