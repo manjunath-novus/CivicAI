@@ -1,6 +1,13 @@
 // @vitest-environment jsdom
 
-import { afterEach, describe, expect, it } from 'vitest'
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+} from 'vitest'
+
 import {
   render,
   screen,
@@ -11,14 +18,19 @@ import {
 import '@testing-library/jest-dom/vitest'
 
 import { MemoryRouter } from 'react-router-dom'
+
+import AuthProvider from '../context/AuthProvider'
 import App from '../App'
 
+beforeEach(() => sessionStorage.clear())
 afterEach(cleanup)
 
 function renderApp(path = '/') {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <App />
+      <AuthProvider>
+        <App />
+      </AuthProvider>
     </MemoryRouter>,
   )
 }
@@ -83,23 +95,19 @@ describe('CivicAI frontend foundation', () => {
     ).toBeInTheDocument()
   })
 
-  it('renders the complaints route', () => {
+  it('protects the complaints route', () => {
     renderApp('/complaints')
 
     expect(
-      screen.getByRole('heading', {
-        name: 'My Complaints',
-      }),
+      screen.getByRole('heading', { name: 'Sign In' }),
     ).toBeInTheDocument()
   })
 
-  it('renders the chatbot route', () => {
+  it('protects the chatbot route', () => {
     renderApp('/chatbot')
 
     expect(
-      screen.getByRole('heading', {
-        name: 'AI Assistant',
-      }),
+      screen.getByRole('heading', { name: 'Sign In' }),
     ).toBeInTheDocument()
   })
 
@@ -113,7 +121,7 @@ describe('CivicAI frontend foundation', () => {
     ).toBeInTheDocument()
   })
 
-  it('navigates to the registration page', () => {
+  it('navigates to registration', () => {
     renderApp()
 
     fireEvent.click(

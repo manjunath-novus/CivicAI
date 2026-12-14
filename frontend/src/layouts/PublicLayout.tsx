@@ -1,19 +1,33 @@
 import { useState } from 'react'
+
 import {
   Building2,
   Menu,
   X,
   Code,
+  LogOut,
 } from 'lucide-react'
 
 import {
   Link,
   NavLink,
   Outlet,
+  useNavigate,
 } from 'react-router-dom'
+
+import { useAuth } from '../hooks/useAuth'
 
 export default function PublicLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
+
+  const { user, logout, loading } = useAuth()
+  const navigate = useNavigate()
+
+  function handleLogout() {
+    logout()
+    setMenuOpen(false)
+    navigate('/login', { replace: true })
+  }
 
   return (
     <div className="site-wrapper">
@@ -30,6 +44,7 @@ export default function PublicLayout() {
 
             <span>
               Civic<span className="brand-accent">AI</span>
+
               <small>SMART MUNICIPAL SERVICES</small>
             </span>
           </Link>
@@ -52,28 +67,50 @@ export default function PublicLayout() {
             }
             onClick={() => setMenuOpen(false)}
           >
-            <NavLink to="/" end>
-              Home
-            </NavLink>
+            <NavLink to="/" end>Home</NavLink>
 
-            <NavLink to="/complaints">
-              Complaints
-            </NavLink>
+            {(!user || user.role === 'citizen') && (
+              <>
+                <NavLink to="/complaints">
+                  Complaints
+                </NavLink>
 
-            <NavLink to="/chatbot">
-              AI Assistant
-            </NavLink>
+                <NavLink to="/chatbot">
+                  AI Assistant
+                </NavLink>
+              </>
+            )}
 
-            <NavLink to="/login">
-              Sign In
-            </NavLink>
+            {!loading && (
+              user ? (
+                <>
+                  <NavLink to="/dashboard">
+                    Dashboard
+                  </NavLink>
 
-            <Link
-              to="/register"
-              className="button button-primary"
-            >
-              Get Started
-            </Link>
+                  <button
+                    className="button button-outline"
+                    onClick={handleLogout}
+                  >
+                    <LogOut size={16} />
+                    Sign Out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <NavLink to="/login">
+                    Sign In
+                  </NavLink>
+
+                  <Link
+                    to="/register"
+                    className="button button-primary"
+                  >
+                    Get Started
+                  </Link>
+                </>
+              )
+            )}
           </nav>
         </div>
       </header>
@@ -86,9 +123,11 @@ export default function PublicLayout() {
         <div className="container footer-inner">
           <div>
             <strong>CivicAI</strong>
+
             <p>
               AI-powered municipal grievance management.
             </p>
+
             <small>
               Academic demonstration project.
               Not an official government service.
