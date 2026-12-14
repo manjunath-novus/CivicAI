@@ -1,5 +1,6 @@
 """Business logic for CivicAI complaint management."""
 
+from ..core.complaint_permissions import ComplaintPermissions
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -120,7 +121,7 @@ class ComplaintService:
 
             raise
 
-    # ------------------------------------------
+       # ------------------------------------------
     # VALIDATE ACTIVE USER
     # ------------------------------------------
 
@@ -129,24 +130,9 @@ class ComplaintService:
         actor: User
     ) -> None:
 
-        if not actor.is_active:
-
-            raise ForbiddenException(
-                "Inactive users cannot manage complaints."
-            )
-
-        if actor.role not in {
-
-            UserRole.CITIZEN.value,
-
-            UserRole.ADMIN.value,
-
-            UserRole.OFFICER.value
-        }:
-
-            raise ForbiddenException(
-                "Invalid user role."
-            )
+        ComplaintPermissions.require_active_user(
+            actor
+        )
 
     # ------------------------------------------
     # VALIDATE REQUIRED ROLE
@@ -158,14 +144,10 @@ class ComplaintService:
         role: UserRole
     ) -> None:
 
-        self._require_active_user(actor)
-
-        if actor.role != role.value:
-
-            raise ForbiddenException(
-                "You do not have permission "
-                "to perform this operation."
-            )
+        ComplaintPermissions.require_role(
+            actor,
+            role
+        )
 
     # ------------------------------------------
     # VALIDATE COMPLAINT ACCESS
@@ -177,32 +159,24 @@ class ComplaintService:
         actor: User
     ) -> None:
 
-        self._require_active_user(actor)
+        ComplaintPermissions.ensure_access(
+            complaint,
+            actor
+        )
 
-        if actor.role == UserRole.ADMIN.value:
+    # ------------------------------------------
+    # VALIDATE COMPLAINT ACCESS
+    # ------------------------------------------
 
-            return
+    def _ensure_access(
+        self,
+        complaint: Complaint,
+        actor: User
+    ) -> None:
 
-        if (
-            actor.role == UserRole.CITIZEN.value
-            and complaint.citizen_id == actor.id
-        ):
-
-            return
-
-        if (
-            actor.role == UserRole.OFFICER.value
-            and complaint.officer_id == actor.id
-            and complaint.department_id
-            == actor.department_id
-        ):
-
-            return
-
-        # Do not disclose another user's complaint.
-
-        raise ResourceNotFoundException(
-            "Complaint not found."
+        ComplaintPermissions.ensure_access(
+            complaint,
+            actor
         )
 
     # ------------------------------------------
@@ -600,7 +574,7 @@ class ComplaintService:
 
         return complaint
 
-    # ------------------------------------------
+        # ------------------------------------------
     # STATUS CHANGE PERMISSIONS
     # ------------------------------------------
 
@@ -611,6 +585,11 @@ class ComplaintService:
         new_status: ComplaintStatus
     ) -> None:
 
+        ComplaintPermissions.authorize_status_change(
+            complaint,
+            actor,
+            new_status
+        )
         self._ensure_access(
             complaint,
             actor
