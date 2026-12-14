@@ -1,5 +1,7 @@
 from fastapi import APIRouter
 
+from .chatbot import router as chatbot_router
+
 from .complaints import router as complaint_router
 
 from .health import router as health_router
@@ -57,4 +59,8 @@ api_router.include_router(
 
 api_router.include_router(
     complaint_router
+)
+
+api_router.include_router(
+    chatbot_router
 )
