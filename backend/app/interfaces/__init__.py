@@ -1,12 +1,18 @@
-"""CivicAI abstract interface contracts."""
+"""CivicAI repository interfaces."""
 
 from .repository_interface import (
     IUserRepository,
     IDepartmentRepository
 )
 
+from .complaint_interface import IComplaintRepository
+
 
 __all__ = [
+
     "IUserRepository",
-    "IDepartmentRepository"
+
+    "IDepartmentRepository",
+
+    "IComplaintRepository"
 ]
