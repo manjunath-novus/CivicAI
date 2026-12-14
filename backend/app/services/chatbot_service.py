@@ -2,6 +2,8 @@
 
 from contextlib import contextmanager
 
+from ..ml.prediction import predict_category
+
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
@@ -328,28 +330,15 @@ class ChatbotService:
 
         return self.FIELD_PROMPTS[next_field]
 
-    def _start_registration(
-        self,
-        conversation: Conversation,
-        message: str
-    ) -> str:
-
-        conversation.intent = (
-            ConversationIntent.REGISTER_COMPLAINT.value
-        )
-
-        category = self.intents.detect_category(
-            message
-        )
-
-        data = CollectedComplaintData(
-            category=category
-        )
-
-        return self._next_question(
-            conversation,
-            data
-        )
+    def _start_registration(self, conversation: Conversation, message: str) -> str:
+        conversation.intent = ConversationIntent.REGISTER_COMPLAINT.value
+        prediction = predict_category(message)
+        category = prediction.category if prediction.source == "rule" else None
+        data = CollectedComplaintData(category=category)
+        prompt = self._next_question(conversation, data)
+        if prediction.source == "ml" and prediction.category is not None:
+            return f"The ML classifier suggests {prediction.category.value}. Please enter that category if correct, or choose another. ".replace(chr(10), chr(32)) + prompt
+        return prompt
 
     def _collect_information(
         self,
