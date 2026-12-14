@@ -1,0 +1,482 @@
+{
+    "model_version": "1.0.0",
+    "trained_at": "2026-12-14T17:40:19.207977+00:00",
+    "dataset_source": "synthetic",
+    "dataset_sha256": "bdcd7eefd1a8c7a68218638cda859f217d465bbac74cd79900b97246160b33f9",
+    "random_state": 42,
+    "total_samples": 320,
+    "training_samples": 256,
+    "testing_samples": 64,
+    "training_groups": 64,
+    "testing_groups": 16,
+    "train_group_ids": [
+        "drainage-01",
+        "drainage-02",
+        "drainage-03",
+        "drainage-05",
+        "drainage-06",
+        "drainage-08",
+        "drainage-09",
+        "drainage-10",
+        "garbage-01",
+        "garbage-02",
+        "garbage-04",
+        "garbage-05",
+        "garbage-06",
+        "garbage-08",
+        "garbage-09",
+        "garbage-10",
+        "other-01",
+        "other-03",
+        "other-04",
+        "other-06",
+        "other-07",
+        "other-08",
+        "other-09",
+        "other-10",
+        "pothole-01",
+        "pothole-02",
+        "pothole-03",
+        "pothole-04",
+        "pothole-05",
+        "pothole-07",
+        "pothole-08",
+        "pothole-09",
+        "public_property-01",
+        "public_property-02",
+        "public_property-04",
+        "public_property-05",
+        "public_property-06",
+        "public_property-07",
+        "public_property-08",
+        "public_property-09",
+        "sanitation-01",
+        "sanitation-02",
+        "sanitation-03",
+        "sanitation-04",
+        "sanitation-06",
+        "sanitation-08",
+        "sanitation-09",
+        "sanitation-10",
+        "streetlight-01",
+        "streetlight-02",
+        "streetlight-03",
+        "streetlight-04",
+        "streetlight-05",
+        "streetlight-06",
+        "streetlight-07",
+        "streetlight-08",
+        "water_supply-01",
+        "water_supply-02",
+        "water_supply-03",
+        "water_supply-04",
+        "water_supply-05",
+        "water_supply-06",
+        "water_supply-09",
+        "water_supply-10"
+    ],
+    "test_group_ids": [
+        "drainage-04",
+        "drainage-07",
+        "garbage-03",
+        "garbage-07",
+        "other-02",
+        "other-05",
+        "pothole-06",
+        "pothole-10",
+        "public_property-03",
+        "public_property-10",
+        "sanitation-05",
+        "sanitation-07",
+        "streetlight-09",
+        "streetlight-10",
+        "water_supply-07",
+        "water_supply-08"
+    ],
+    "cross_validation_folds": 4,
+    "selection_metric": "macro_f1",
+    "model_comparison": {
+        "logistic_regression": {
+            "fold_scores": [
+                0.3113095238095238,
+                0.2799145299145299,
+                0.27346491228070174,
+                0.39794372294372293
+            ],
+            "mean_macro_f1": 0.31565817223711956,
+            "std_macro_f1": 0.0496177935585383
+        },
+        "multinomial_naive_bayes": {
+            "fold_scores": [
+                0.21195652173913043,
+                0.2583333333333333,
+                0.25656565656565655,
+                0.3637422360248447
+            ],
+            "mean_macro_f1": 0.2726494369157413,
+            "std_macro_f1": 0.055778953948372755
+        }
+    },
+    "selected_model": "logistic_regression",
+    "evaluation": {
+        "accuracy": 0.5,
+        "macro_precision": 0.46458333333333335,
+        "macro_recall": 0.5,
+        "macro_f1": 0.45520783564261824,
+        "classification_report": {
+            "pothole": {
+                "precision": 0.6666666666666666,
+                "recall": 0.5,
+                "f1-score": 0.5714285714285714,
+                "support": 8.0
+            },
+            "garbage": {
+                "precision": 0.75,
+                "recall": 0.375,
+                "f1-score": 0.5,
+                "support": 8.0
+            },
+            "streetlight": {
+                "precision": 0.4666666666666667,
+                "recall": 0.875,
+                "f1-score": 0.6086956521739131,
+                "support": 8.0
+            },
+            "water_supply": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1-score": 1.0,
+                "support": 8.0
+            },
+            "drainage": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1-score": 0.0,
+                "support": 8.0
+            },
+            "sanitation": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1-score": 0.0,
+                "support": 8.0
+            },
+            "public_property": {
+                "precision": 0.3333333333333333,
+                "recall": 0.75,
+                "f1-score": 0.46153846153846156,
+                "support": 8.0
+            },
+            "other": {
+                "precision": 0.5,
+                "recall": 0.5,
+                "f1-score": 0.5,
+                "support": 8.0
+            },
+            "accuracy": 0.5,
+            "macro avg": {
+                "precision": 0.46458333333333335,
+                "recall": 0.5,
+                "f1-score": 0.45520783564261824,
+                "support": 64.0
+            },
+            "weighted avg": {
+                "precision": 0.46458333333333335,
+                "recall": 0.5,
+                "f1-score": 0.45520783564261824,
+                "support": 64.0
+            }
+        },
+        "confusion_matrix": [
+            [
+                4,
+                0,
+                4,
+                0,
+                0,
+                0,
+                0,
+                0
+            ],
+            [
+                0,
+                3,
+                0,
+                0,
+                4,
+                0,
+                0,
+                1
+            ],
+            [
+                0,
+                0,
+                7,
+                0,
+                0,
+                0,
+                1,
+                0
+            ],
+            [
+                0,
+                0,
+                0,
+                8,
+                0,
+                0,
+                0,
+                0
+            ],
+            [
+                0,
+                1,
+                0,
+                0,
+                0,
+                1,
+                4,
+                2
+            ],
+            [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                7,
+                1
+            ],
+            [
+                2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                6,
+                0
+            ],
+            [
+                0,
+                0,
+                4,
+                0,
+                0,
+                0,
+                0,
+                4
+            ]
+        ],
+        "labels": [
+            "pothole",
+            "garbage",
+            "streetlight",
+            "water_supply",
+            "drainage",
+            "sanitation",
+            "public_property",
+            "other"
+        ]
+    },
+    "misclassified_samples": [
+        {
+            "text": "A dangerous crater has formed near the bus stop.",
+            "actual": "pothole",
+            "predicted": "streetlight",
+            "group_id": "pothole-06"
+        },
+        {
+            "text": "Please look into this issue: A dangerous crater has formed near the bus stop.",
+            "actual": "pothole",
+            "predicted": "streetlight",
+            "group_id": "pothole-06"
+        },
+        {
+            "text": "Residents have reported that A dangerous crater has formed near the bus stop.",
+            "actual": "pothole",
+            "predicted": "streetlight",
+            "group_id": "pothole-06"
+        },
+        {
+            "text": "I would like municipal assistance because A dangerous crater has formed near the bus stop.",
+            "actual": "pothole",
+            "predicted": "streetlight",
+            "group_id": "pothole-06"
+        },
+        {
+            "text": "The public dustbin is overflowing with rubbish.",
+            "actual": "garbage",
+            "predicted": "drainage",
+            "group_id": "garbage-03"
+        },
+        {
+            "text": "Please look into this issue: The public dustbin is overflowing with rubbish.",
+            "actual": "garbage",
+            "predicted": "drainage",
+            "group_id": "garbage-03"
+        },
+        {
+            "text": "Residents have reported that The public dustbin is overflowing with rubbish.",
+            "actual": "garbage",
+            "predicted": "drainage",
+            "group_id": "garbage-03"
+        },
+        {
+            "text": "I would like municipal assistance because The public dustbin is overflowing with rubbish.",
+            "actual": "garbage",
+            "predicted": "drainage",
+            "group_id": "garbage-03"
+        },
+        {
+            "text": "I would like municipal assistance because Plastic waste is piling up outside the building.",
+            "actual": "garbage",
+            "predicted": "other",
+            "group_id": "garbage-07"
+        },
+        {
+            "text": "I would like municipal assistance because Public lamps remain switched off after sunset.",
+            "actual": "streetlight",
+            "predicted": "public_property",
+            "group_id": "streetlight-09"
+        },
+        {
+            "text": "The underground sewer has become clogged.",
+            "actual": "drainage",
+            "predicted": "public_property",
+            "group_id": "drainage-04"
+        },
+        {
+            "text": "Please look into this issue: The underground sewer has become clogged.",
+            "actual": "drainage",
+            "predicted": "public_property",
+            "group_id": "drainage-04"
+        },
+        {
+            "text": "Residents have reported that The underground sewer has become clogged.",
+            "actual": "drainage",
+            "predicted": "public_property",
+            "group_id": "drainage-04"
+        },
+        {
+            "text": "I would like municipal assistance because The underground sewer has become clogged.",
+            "actual": "drainage",
+            "predicted": "public_property",
+            "group_id": "drainage-04"
+        },
+        {
+            "text": "Waterlogging occurs whenever it rains.",
+            "actual": "drainage",
+            "predicted": "garbage",
+            "group_id": "drainage-07"
+        },
+        {
+            "text": "Please look into this issue: Waterlogging occurs whenever it rains.",
+            "actual": "drainage",
+            "predicted": "other",
+            "group_id": "drainage-07"
+        },
+        {
+            "text": "Residents have reported that Waterlogging occurs whenever it rains.",
+            "actual": "drainage",
+            "predicted": "sanitation",
+            "group_id": "drainage-07"
+        },
+        {
+            "text": "I would like municipal assistance because Waterlogging occurs whenever it rains.",
+            "actual": "drainage",
+            "predicted": "other",
+            "group_id": "drainage-07"
+        },
+        {
+            "text": "The shared restroom has an unbearable smell.",
+            "actual": "sanitation",
+            "predicted": "other",
+            "group_id": "sanitation-05"
+        },
+        {
+            "text": "Please look into this issue: The shared restroom has an unbearable smell.",
+            "actual": "sanitation",
+            "predicted": "public_property",
+            "group_id": "sanitation-05"
+        },
+        {
+            "text": "Residents have reported that The shared restroom has an unbearable smell.",
+            "actual": "sanitation",
+            "predicted": "public_property",
+            "group_id": "sanitation-05"
+        },
+        {
+            "text": "I would like municipal assistance because The shared restroom has an unbearable smell.",
+            "actual": "sanitation",
+            "predicted": "public_property",
+            "group_id": "sanitation-05"
+        },
+        {
+            "text": "The public washroom is covered with dirt.",
+            "actual": "sanitation",
+            "predicted": "public_property",
+            "group_id": "sanitation-07"
+        },
+        {
+            "text": "Please look into this issue: The public washroom is covered with dirt.",
+            "actual": "sanitation",
+            "predicted": "public_property",
+            "group_id": "sanitation-07"
+        },
+        {
+            "text": "Residents have reported that The public washroom is covered with dirt.",
+            "actual": "sanitation",
+            "predicted": "public_property",
+            "group_id": "sanitation-07"
+        },
+        {
+            "text": "I would like municipal assistance because The public washroom is covered with dirt.",
+            "actual": "sanitation",
+            "predicted": "public_property",
+            "group_id": "sanitation-07"
+        },
+        {
+            "text": "The municipal park fence has collapsed.",
+            "actual": "public_property",
+            "predicted": "pothole",
+            "group_id": "public_property-03"
+        },
+        {
+            "text": "Residents have reported that The municipal park fence has collapsed.",
+            "actual": "public_property",
+            "predicted": "pothole",
+            "group_id": "public_property-03"
+        },
+        {
+            "text": "Loud noise is disturbing residents every night.",
+            "actual": "other",
+            "predicted": "streetlight",
+            "group_id": "other-02"
+        },
+        {
+            "text": "Please look into this issue: Loud noise is disturbing residents every night.",
+            "actual": "other",
+            "predicted": "streetlight",
+            "group_id": "other-02"
+        },
+        {
+            "text": "Residents have reported that Loud noise is disturbing residents every night.",
+            "actual": "other",
+            "predicted": "streetlight",
+            "group_id": "other-02"
+        },
+        {
+            "text": "I would like municipal assistance because Loud noise is disturbing residents every night.",
+            "actual": "other",
+            "predicted": "streetlight",
+            "group_id": "other-02"
+        }
+    ],
+    "versions": {
+        "scikit_learn": "1.10.0",
+        "joblib": "1.6.0",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1"
+    }
+}
