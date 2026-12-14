@@ -1,6 +1,7 @@
 """Complaint database model and enumerations."""
 
 from datetime import datetime, timezone
+from typing import TYPE_CHECKING
 from enum import Enum
 
 from sqlalchemy import (
@@ -27,6 +28,10 @@ from ..utils.reference_generator import (
 
 from .user import User
 from .department import Department
+
+if TYPE_CHECKING:
+
+    from .status_history import ComplaintStatusHistory
 
 
 # ==========================================
@@ -407,4 +412,20 @@ class Complaint(Base):
         "User",
 
         foreign_keys=[officer_id]
+    )
+
+    # ------------------------------------------
+    # COMPLAINT STATUS HISTORY
+    # ------------------------------------------
+
+    status_history: Mapped[list["ComplaintStatusHistory"]] = relationship(
+
+        "ComplaintStatusHistory",
+
+        back_populates="complaint",
+
+        order_by=(
+            "ComplaintStatusHistory.created_at, "
+            "ComplaintStatusHistory.id"
+        )
     )
