@@ -8,6 +8,7 @@ import {
   Building2,
   UserPlus,
   ArrowRight,
+  ClipboardList,
 } from 'lucide-react'
 
 import {
@@ -68,6 +69,13 @@ const actions = [
     path: '/admin/users',
     icon: Users,
   },
+  {
+  title: 'Manage Complaints',
+  description:
+    'Assign officers and manage municipal grievances.',
+  path: '/admin/complaints',
+  icon: ClipboardList,
+},
   {
     title: 'Manage Departments',
     description: 'View and create municipal departments.',
