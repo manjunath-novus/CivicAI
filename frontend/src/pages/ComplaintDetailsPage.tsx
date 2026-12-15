@@ -8,14 +8,13 @@ import {
 
 import {
   ArrowLeft,
-  MapPin,
   CalendarDays,
   Clock,
   CheckCircle,
 } from 'lucide-react'
 
 import ComplaintStatus from '../components/ComplaintStatus'
-
+import ComplaintLocation from '../components/maps/ComplaintLocation'
 import {
   complaintService,
 } from '../services/complaintService'
@@ -231,13 +230,12 @@ export default function ComplaintDetailsPage() {
           </div>
 
           <div className="detail-section">
-            <h3>
-              <MapPin size={18} />
-              Location
-            </h3>
-
-            <p>{complaint.address}</p>
-          </div>
+  <ComplaintLocation
+    address={complaint.address}
+    latitude={complaint.latitude}
+    longitude={complaint.longitude}
+  />
+</div>
 
           <div className="detail-grid">
             <div>

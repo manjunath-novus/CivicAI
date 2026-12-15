@@ -11,7 +11,6 @@ import {
 
 import {
   ArrowLeft,
-  MapPin,
   Clock,
   PlayCircle,
   CheckCircle,
@@ -19,7 +18,7 @@ import {
 } from 'lucide-react'
 
 import ComplaintStatus from '../../components/ComplaintStatus'
-
+import ComplaintLocation from '../../components/maps/ComplaintLocation'
 import {
   officerService,
 } from '../../services/officerService'
@@ -322,21 +321,12 @@ function OfficerComplaintWorkspace({
           </div>
 
           <div className="detail-section">
-            <h3>
-              <MapPin size={18} />
-              Location
-            </h3>
-
-            <p>{complaint.address}</p>
-
-            {complaint.latitude !== null &&
-              complaint.longitude !== null && (
-                <p className="muted-text">
-                  Coordinates: {complaint.latitude},{' '}
-                  {complaint.longitude}
-                </p>
-              )}
-          </div>
+  <ComplaintLocation
+    address={complaint.address}
+    latitude={complaint.latitude}
+    longitude={complaint.longitude}
+  />
+</div>
 
           <div className="detail-grid">
             <div>

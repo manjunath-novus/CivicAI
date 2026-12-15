@@ -9,6 +9,12 @@ import {
   Send,
 } from 'lucide-react'
 
+import LocationPicker from '../components/maps/LocationPicker'
+
+import type {
+  Coordinates,
+} from '../types/location'
+
 import {
   Link,
   useNavigate,
@@ -35,6 +41,9 @@ export default function CreateComplaintPage() {
 
   const [category, setCategory] =
     useState<ComplaintCategory | ''>('')
+
+  const [coordinates, setCoordinates] =
+  useState<Coordinates | null>(null)
 
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
@@ -74,11 +83,17 @@ export default function CreateComplaintPage() {
 
     try {
       const complaint = await complaintService.create({
-        title: title.trim(),
-        description: description.trim(),
-        category,
-        address: address.trim(),
-      })
+  title: title.trim(),
+  description: description.trim(),
+  category,
+  address: address.trim(),
+  ...(coordinates
+    ? {
+        latitude: coordinates.latitude,
+        longitude: coordinates.longitude,
+      }
+    : {}),
+})
 
       navigate(`/complaints/${complaint.id}`, {
         replace: true,
@@ -222,6 +237,10 @@ export default function CreateComplaintPage() {
                 required
               />
             </div>
+            <LocationPicker
+              coordinates={coordinates}
+               onChange={setCoordinates}
+            />
 
             <button
               type="submit"
