@@ -85,14 +85,18 @@ export default function PublicLayout() {
               user ? (
                 <>
                   {user.role === 'admin' ? (
-               <NavLink to="/admin">
-                 Admin Portal
-                  </NavLink>
-                  ) : (
-                   <NavLink to="/dashboard">
-                     Dashboard
-                  </NavLink>
-                )}
+  <NavLink to="/admin">
+    Admin Portal
+  </NavLink>
+) : user.role === 'officer' ? (
+  <NavLink to="/officer">
+    Officer Portal
+  </NavLink>
+) : (
+  <NavLink to="/dashboard">
+    Dashboard
+  </NavLink>
+)}
 
                   <button
                     className="button button-outline"

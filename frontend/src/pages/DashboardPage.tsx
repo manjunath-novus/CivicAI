@@ -278,7 +278,7 @@ export default function DashboardPage() {
       {user.role === 'citizen' ? (
         <CitizenDashboard />
       ) : (
-        <div className="feature-card">
+       <div className="feature-card">
   <h3>{roleNames[user.role]} Workspace</h3>
 
   {user.role === 'admin' ? (
@@ -295,10 +295,19 @@ export default function DashboardPage() {
       </Link>
     </>
   ) : (
-    <p>
-      Officer management tools will be added
-      in the upcoming portal integration.
-    </p>
+    <>
+      <p>
+        Manage assigned municipal complaints
+        and update resolution progress.
+      </p>
+
+      <Link
+        to="/officer"
+        className="button button-primary"
+      >
+        Open Officer Portal
+      </Link>
+    </>
   )}
 </div>
       )}

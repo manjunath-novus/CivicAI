@@ -2372,3 +2372,187 @@ h3 {
     flex-basis: 100%;
   }
 }
+/* Municipal officer portal */
+
+.officer-workspace .admin-brand-icon {
+  background: #1d4ed8;
+}
+
+.officer-welcome-panel {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 28px;
+}
+
+.officer-welcome-panel > div:nth-child(2) {
+  flex: 1;
+  min-width: min(100%, 220px);
+}
+
+.officer-welcome-panel h2 {
+  font-size: 19px;
+  margin-bottom: 7px;
+}
+
+.officer-welcome-panel p {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+.officer-welcome-panel .feature-icon {
+  margin-bottom: 0;
+}
+
+.officer-quick-action {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+}
+
+.officer-quick-action > div:nth-child(2) {
+  flex: 1;
+}
+
+.officer-quick-action h3 {
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+
+.officer-quick-action p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.officer-quick-action > svg {
+  color: var(--primary-dark);
+  flex-shrink: 0;
+}
+
+.officer-quick-action .feature-icon {
+  margin-bottom: 0;
+  flex-shrink: 0;
+}
+
+.officer-quick-action:hover {
+  border-color: var(--primary);
+}
+
+/* Complaint resolution workflow */
+
+.officer-workflow {
+  display: grid;
+  gap: 12px;
+  margin-top: 22px;
+  margin-bottom: 22px;
+}
+
+.workflow-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 13px;
+}
+
+.workflow-step-number {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: #475569;
+  font-weight: 700;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.workflow-step strong {
+  display: block;
+  font-size: 13px;
+}
+
+.workflow-step small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 4px;
+}
+
+.workflow-current {
+  background: #f0fdfa;
+  border-color: #99f6e4;
+}
+
+.workflow-current .workflow-step-number {
+  background: var(--primary-dark);
+  color: white;
+}
+
+.workflow-current strong {
+  color: var(--primary-dark);
+}
+
+.officer-confirmation {
+  display: grid;
+  gap: 12px;
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  padding: 15px;
+  border-radius: 9px;
+}
+
+.officer-confirmation p {
+  color: #115e59;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.officer-workspace .admin-action-error small {
+  display: block;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.officer-workspace .detail-section p {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.officer-workspace .content-card > .button {
+  margin-top: 12px;
+}
+
+@media (max-width: 760px) {
+  .officer-welcome-panel {
+    padding: 20px;
+  }
+
+  .officer-welcome-panel > .button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .officer-quick-action {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 420px) {
+  .officer-quick-action {
+    flex-wrap: wrap;
+  }
+
+  .officer-quick-action > div:nth-child(2) {
+    min-width: 150px;
+  }
+}

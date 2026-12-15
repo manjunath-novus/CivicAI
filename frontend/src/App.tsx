@@ -10,6 +10,12 @@ import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import DashboardPage from './pages/DashboardPage'
 
+import OfficerLayout from './layouts/OfficerLayout'
+
+import OfficerDashboard from './pages/officer/OfficerDashboard'
+import OfficerComplaints from './pages/officer/OfficerComplaints'
+import OfficerComplaintDetails from './pages/officer/OfficerComplaintDetails'
+
 import AdminComplaints from './pages/admin/AdminComplaints'
 import AdminComplaintDetails from './pages/admin/AdminComplaintDetails'
 
@@ -114,6 +120,32 @@ export default function App() {
             />
           </Route>
         </Route>
+
+        <Route
+  element={
+    <ProtectedRoute roles={['officer']} />
+  }
+>
+  <Route
+    path="/officer"
+    element={<OfficerLayout />}
+  >
+    <Route
+      index
+      element={<OfficerDashboard />}
+    />
+
+    <Route
+      path="complaints"
+      element={<OfficerComplaints />}
+    />
+
+    <Route
+      path="complaints/:id"
+      element={<OfficerComplaintDetails />}
+    />
+  </Route>
+</Route>
 
         <Route path="*" element={<NotFoundPage />} />
       </Route>
