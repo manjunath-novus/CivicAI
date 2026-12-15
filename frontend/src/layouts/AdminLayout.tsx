@@ -13,6 +13,7 @@ import {
 } from 'react-router-dom'
 
 import { useAuth } from '../hooks/useAuth'
+import { ChartNoAxesCombined } from 'lucide-react'
 
 const navigation = [
   {
@@ -45,6 +46,11 @@ const navigation = [
     icon: UserPlus,
     end: false,
   },
+  {
+  path: '/admin/analytics',
+  label: 'Analytics',
+  icon: ChartNoAxesCombined,
+},
 ]
 
 export default function AdminLayout() {

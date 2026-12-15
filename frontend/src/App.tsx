@@ -11,6 +11,7 @@ import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import DashboardPage from './pages/DashboardPage'
 
+import AdminAnalytics from './pages/admin/AdminAnalytics'
 import OfficerLayout from './layouts/OfficerLayout'
 
 import OfficerDashboard from './pages/officer/OfficerDashboard'
@@ -97,6 +98,10 @@ export default function App() {
             <Route
               index
               element={<AdminDashboard />}
+            />
+            <Route
+               path="analytics"
+               element={<AdminAnalytics />}
             />
 
             <Route
