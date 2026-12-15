@@ -2556,3 +2556,165 @@ h3 {
     min-width: 150px;
   }
 }
+/* Complaint maps and geolocation */
+
+.location-picker {
+  display: grid;
+  gap: 15px;
+  padding: 20px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  min-width: 0;
+}
+
+.location-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--primary-dark);
+}
+
+.location-heading h3 {
+  font-size: 16px;
+  color: var(--text);
+  margin: 0;
+}
+
+.location-heading small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.location-picker > .muted-text {
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.location-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.map-view {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  overflow: hidden;
+  width: 100%;
+  min-width: 0;
+}
+
+.leaflet-map {
+  width: 100%;
+  height: 320px;
+  background: #e2e8f0;
+  font-family: inherit;
+  z-index: 0;
+}
+
+.manual-coordinate-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.location-picker > .button {
+  justify-self: start;
+}
+
+.selected-location {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #99f6e4;
+  border-radius: 8px;
+  background: #f0fdfa;
+  color: #115e59;
+}
+
+.selected-location strong {
+  display: block;
+  font-size: 13px;
+}
+
+.selected-location small {
+  display: block;
+  font-size: 12px;
+  color: #475569;
+  margin-top: 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.location-privacy-note {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+/* Read-only complaint location */
+
+.complaint-location {
+  display: grid;
+  gap: 13px;
+  min-width: 0;
+}
+
+.complaint-location-address {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.complaint-location .leaflet-map {
+  height: 280px;
+}
+
+.complaint-location-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.complaint-location-footer small {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.location-unavailable {
+  font-size: 12px;
+  padding: 12px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+@media (max-width: 600px) {
+  .location-picker {
+    padding: 14px;
+  }
+
+  .leaflet-map {
+    height: 260px;
+  }
+
+  .complaint-location .leaflet-map {
+    height: 240px;
+  }
+
+  .manual-coordinate-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .location-actions .button {
+    flex: 1;
+  }
+}

@@ -49,6 +49,8 @@ export interface ComplaintCreate {
   description: string
   category: ComplaintCategory
   address: string
+  latitude?: number
+  longitude?: number
 }
 
 export interface ComplaintFilters {

@@ -11,14 +11,13 @@ import {
 
 import {
   ArrowLeft,
-  MapPin,
   UserRound,
   Clock,
   ShieldCheck,
 } from 'lucide-react'
 
 import ComplaintStatus from '../../components/ComplaintStatus'
-
+import ComplaintLocation from '../../components/maps/ComplaintLocation'
 import {
   adminComplaintService,
 } from '../../services/adminComplaintService'
@@ -388,20 +387,20 @@ function ComplaintWorkspace({
         <div className="content-card">
           <h2>Complaint Information</h2>
 
-          <div className="detail-section">
-            <h3>Description</h3>
+          <h2>Complaint Information</h2>
 
-            <p>{complaint.description}</p>
-          </div>
+<div className="detail-section">
+  <h3>Description</h3>
+  <p>{complaint.description}</p>
+</div>
 
-          <div className="detail-section">
-            <h3>
-              <MapPin size={18} />
-              Location
-            </h3>
-
-            <p>{complaint.address}</p>
-          </div>
+<div className="detail-section">
+  <ComplaintLocation
+    address={complaint.address}
+    latitude={complaint.latitude}
+    longitude={complaint.longitude}
+  />
+</div>
 
           <div className="detail-grid">
             <div>
