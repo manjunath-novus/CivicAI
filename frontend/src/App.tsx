@@ -5,6 +5,7 @@ import AdminLayout from './layouts/AdminLayout'
 
 import ProtectedRoute from './components/ProtectedRoute'
 
+import AssistantPage from './pages/AssistantPage'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
@@ -78,6 +79,10 @@ export default function App() {
             path="/chatbot"
             element={<ChatbotPage />}
           />
+          <Route
+  path="/assistant"
+  element={<AssistantPage />}
+/>
         </Route>
 
         <Route
