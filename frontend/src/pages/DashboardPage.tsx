@@ -279,13 +279,28 @@ export default function DashboardPage() {
         <CitizenDashboard />
       ) : (
         <div className="feature-card">
-          <h3>{roleNames[user.role]} Workspace</h3>
+  <h3>{roleNames[user.role]} Workspace</h3>
 
-          <p>
-            Your account is authenticated.
-            Management tools will be added in Phase 7.
-          </p>
-        </div>
+  {user.role === 'admin' ? (
+    <>
+      <p>
+        Access municipal administration tools.
+      </p>
+
+      <Link
+        to="/admin"
+        className="button button-primary"
+      >
+        Open Admin Portal
+      </Link>
+    </>
+  ) : (
+    <p>
+      Officer management tools will be added
+      in the upcoming portal integration.
+    </p>
+  )}
+</div>
       )}
     </section>
   )
