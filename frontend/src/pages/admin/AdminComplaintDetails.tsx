@@ -47,6 +47,7 @@ import type {
 import type {
   User,
 } from '../../types/auth'
+import ComplaintAttachments from '../../components/attachments/ComplaintAttachments'
 
 interface WorkspaceProps {
   complaintId: number
@@ -677,7 +678,18 @@ function ComplaintWorkspace({
             </div>
           )}
         </div>
+        <ComplaintAttachments
+  complaintId={complaint.id}
+  uploadKind={
+    complaint.status === 'pending'
+      ? 'complaint_evidence'
+      : undefined
+  }
+/>
       </div>
+      <ComplaintAttachments
+  complaintId={complaint.id}
+/>
     </>
   )
 }

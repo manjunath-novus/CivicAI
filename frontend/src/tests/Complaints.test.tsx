@@ -166,6 +166,13 @@ afterEach(() => {
   vi.unstubAllGlobals()
   sessionStorage.clear()
 })
+vi.mock('../services/attachmentService', () => ({
+  attachmentService: {
+    list: vi.fn().mockResolvedValue([]),
+    upload: vi.fn(),
+    download: vi.fn(),
+  },
+}))
 
 describe('Citizen complaint management', () => {
   it('renders the citizen complaint list', async () => {
