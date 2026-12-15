@@ -19,7 +19,9 @@ from .officers import router as officer_router
 from backend.app.api.attachments import (
     router as attachment_router,
 )
-
+from backend.app.api.v1.knowledge import (
+    router as knowledge_router,
+)
 
 # ==========================================
 # CENTRAL API ROUTER
@@ -77,4 +79,7 @@ api_router.include_router(
 
 api_router.include_router(
     attachment_router
+)
+api_router.include_router(
+    knowledge_router
 )

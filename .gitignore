@@ -48,3 +48,6 @@ uploads/
 # Operating system
 .DS_Store
 Thumbs.db
+
+# Generated municipal knowledge index
+/backend/knowledge_artifacts/
