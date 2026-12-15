@@ -14,6 +14,10 @@ from .complaint import (
     ComplaintStatus
 )
 
+from backend.app.models.attachment import (
+    ComplaintAttachment,
+)
+
 from .conversation import (
     Conversation,
     ConversationMessage,

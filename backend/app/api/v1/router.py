@@ -16,6 +16,10 @@ from .admin import router as admin_router
 
 from .officers import router as officer_router
 
+from backend.app.api.attachments import (
+    router as attachment_router,
+)
+
 
 # ==========================================
 # CENTRAL API ROUTER
@@ -69,4 +73,8 @@ api_router.include_router(
 
 api_router.include_router(
     predictions_router
+)
+
+api_router.include_router(
+    attachment_router
 )
