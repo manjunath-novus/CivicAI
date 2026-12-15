@@ -1,6 +1,8 @@
 import { Routes, Route } from 'react-router-dom'
 
 import PublicLayout from './layouts/PublicLayout'
+import AdminLayout from './layouts/AdminLayout'
+
 import ProtectedRoute from './components/ProtectedRoute'
 
 import HomePage from './pages/HomePage'
@@ -14,6 +16,11 @@ import ComplaintDetailsPage from './pages/ComplaintDetailsPage'
 
 import ChatbotPage from './pages/ChatbotPage'
 import NotFoundPage from './pages/NotFoundPage'
+
+import AdminDashboard from './pages/admin/AdminDashboard'
+import AdminUsers from './pages/admin/AdminUsers'
+import AdminDepartments from './pages/admin/AdminDepartments'
+import CreateOfficer from './pages/admin/CreateOfficer'
 
 export default function App() {
   return (
@@ -60,10 +67,39 @@ export default function App() {
 
           <Route
             path="/chatbot"
-            element={
-              <ChatbotPage />
-            }
+            element={<ChatbotPage />}
           />
+        </Route>
+
+        <Route
+          element={
+            <ProtectedRoute roles={['admin']} />
+          }
+        >
+          <Route
+            path="/admin"
+            element={<AdminLayout />}
+          >
+            <Route
+              index
+              element={<AdminDashboard />}
+            />
+
+            <Route
+              path="users"
+              element={<AdminUsers />}
+            />
+
+            <Route
+              path="departments"
+              element={<AdminDepartments />}
+            />
+
+            <Route
+              path="officers/new"
+              element={<CreateOfficer />}
+            />
+          </Route>
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />
