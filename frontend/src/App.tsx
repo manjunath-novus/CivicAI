@@ -10,6 +10,9 @@ import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import DashboardPage from './pages/DashboardPage'
 
+import AdminComplaints from './pages/admin/AdminComplaints'
+import AdminComplaintDetails from './pages/admin/AdminComplaintDetails'
+
 import ComplaintsPage from './pages/ComplaintsPage'
 import CreateComplaintPage from './pages/CreateComplaintPage'
 import ComplaintDetailsPage from './pages/ComplaintDetailsPage'
@@ -98,6 +101,16 @@ export default function App() {
             <Route
               path="officers/new"
               element={<CreateOfficer />}
+            />
+
+            <Route
+             path="complaints"
+             element={<AdminComplaints />}
+            />
+
+            <Route
+             path="complaints/:id"
+              element={<AdminComplaintDetails />}
             />
           </Route>
         </Route>

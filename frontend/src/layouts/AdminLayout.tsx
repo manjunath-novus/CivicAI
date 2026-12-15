@@ -4,6 +4,7 @@ import {
   Building2,
   UserPlus,
   ShieldCheck,
+  ClipboardList,
 } from 'lucide-react'
 
 import {
@@ -20,6 +21,12 @@ const navigation = [
     icon: LayoutDashboard,
     end: true,
   },
+  {
+  label: 'Complaints',
+  path: '/admin/complaints',
+  icon: ClipboardList,
+  end: false,
+},
   {
     label: 'User Management',
     path: '/admin/users',
