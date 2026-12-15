@@ -22,6 +22,9 @@ from backend.app.api.attachments import (
 from backend.app.api.v1.knowledge import (
     router as knowledge_router,
 )
+from backend.app.api.v1.assistant import (
+    router as assistant_router,
+)
 
 # ==========================================
 # CENTRAL API ROUTER
@@ -82,4 +85,7 @@ api_router.include_router(
 )
 api_router.include_router(
     knowledge_router
+)
+api_router.include_router(
+    assistant_router
 )
