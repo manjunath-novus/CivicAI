@@ -206,6 +206,12 @@ export default function AdminDashboard() {
               <ArrowRight size={18} />
             </Link>
           ),
+          <Link
+  to="/admin/analytics"
+  className="button button-outline"
+>
+  View Municipal Analytics
+</Link>
         )}
       </div>
     </>
