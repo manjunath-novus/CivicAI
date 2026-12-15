@@ -214,6 +214,14 @@ afterEach(() => {
   sessionStorage.clear()
 })
 
+vi.mock('../services/attachmentService', () => ({
+  attachmentService: {
+    list: vi.fn().mockResolvedValue([]),
+    upload: vi.fn(),
+    download: vi.fn(),
+  },
+}))
+
 describe('Officer portal authorization', () => {
   it('redirects anonymous users to login', async () => {
     tokenStorage.clear()

@@ -12,7 +12,7 @@ import {
   Clock,
   CheckCircle,
 } from 'lucide-react'
-
+import ComplaintAttachments from '../components/attachments/ComplaintAttachments'
 import ComplaintStatus from '../components/ComplaintStatus'
 import ComplaintLocation from '../components/maps/ComplaintLocation'
 import {
@@ -348,6 +348,14 @@ export default function ComplaintDetailsPage() {
                   </div>
                 </div>
               ))}
+              <ComplaintAttachments
+  complaintId={complaint.id}
+  uploadKind={
+    complaint.status === 'pending'
+      ? 'complaint_evidence'
+      : undefined
+  }
+/>
             </div>
           )}
         </aside>
