@@ -78,6 +78,10 @@ export default function PublicLayout() {
                 <NavLink to="/chatbot">
                   AI Assistant
                 </NavLink>
+
+                <NavLink to="/assistant">
+                 AI Assistant
+                </NavLink>
               </>
             )}
 
