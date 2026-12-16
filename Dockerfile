@@ -15,7 +15,9 @@ COPY backend/requirements.txt ./requirements.txt
 # Install CPU-only PyTorch
 RUN python -m pip install \
     --no-cache-dir \
-    torch \
+    --timeout 120 \
+    --retries 5 \
+    "torch==2.16.0+cpu" \
     --index-url https://download.pytorch.org/whl/cpu
 
 # Install remaining application dependencies
