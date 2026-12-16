@@ -1,0 +1,68 @@
+version: 2
+
+updates:
+
+  # Python backend dependencies
+  - package-ecosystem: pip
+
+    directory: /backend
+
+    schedule:
+      interval: weekly
+
+    open-pull-requests-limit: 3
+
+    commit-message:
+      prefix: "deps"
+
+  # React frontend dependencies
+  - package-ecosystem: npm
+
+    directory: /frontend
+
+    schedule:
+      interval: weekly
+
+    open-pull-requests-limit: 3
+
+    commit-message:
+      prefix: "deps"
+
+  # Backend Docker base image
+  - package-ecosystem: docker
+
+    directory: /
+
+    schedule:
+      interval: weekly
+
+    open-pull-requests-limit: 2
+
+    commit-message:
+      prefix: "docker"
+
+  # Frontend Docker base images
+  - package-ecosystem: docker
+
+    directory: /frontend
+
+    schedule:
+      interval: weekly
+
+    open-pull-requests-limit: 2
+
+    commit-message:
+      prefix: "docker"
+
+  # GitHub Actions dependencies
+  - package-ecosystem: github-actions
+
+    directory: /
+
+    schedule:
+      interval: weekly
+
+    open-pull-requests-limit: 3
+
+    commit-message:
+      prefix: "ci"

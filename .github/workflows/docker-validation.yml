@@ -1,0 +1,372 @@
+name: Docker and PostgreSQL Validation
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+
+  validate:
+    name: Container Integration Tests
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 45
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      # ==================================
+      # Environment preparation
+      # ==================================
+
+      - name: Generate Docker environment
+        run: |
+          python3 - <<'PY'
+          import secrets
+          from pathlib import Path
+
+          database_password = secrets.token_hex(24)
+          jwt_secret = secrets.token_hex(32)
+
+          print(f"::add-mask::{database_password}")
+          print(f"::add-mask::{jwt_secret}")
+
+          Path(".env.docker").write_text(
+              "POSTGRES_DB=civicai\n"
+              "POSTGRES_USER=civicai\n"
+              f"POSTGRES_PASSWORD={database_password}\n"
+              f"JWT_SECRET_KEY={jwt_secret}\n"
+              "CIVICAI_HTTP_PORT=8080\n",
+              encoding="utf-8",
+          )
+          PY
+
+          chmod 600 .env.docker
+
+      - name: Verify Docker environment
+        run: |
+          docker version
+          docker compose version
+
+          docker compose \
+            --env-file .env.docker \
+            config --quiet
+
+      # ==================================
+      # Build application images
+      # ==================================
+
+      - name: Build backend and frontend
+        run: |
+          docker compose \
+            --env-file .env.docker \
+            build backend frontend
+
+      # ==================================
+      # Start database and application
+      # ==================================
+
+      - name: Start application stack
+        run: |
+          docker compose \
+            --env-file .env.docker \
+            up -d --no-build
+
+      - name: Wait for application readiness
+        run: |
+          curl --fail --silent --show-error \
+            --retry 20 \
+            --retry-all-errors \
+            --retry-delay 3 \
+            --max-time 15 \
+            http://127.0.0.1:8080/api/v1/health/ready
+
+          docker compose \
+            --env-file .env.docker \
+            ps -a
+
+      - name: Verify migration completion
+        run: |
+          MIGRATION_CONTAINER=$(docker compose \
+            --env-file .env.docker \
+            ps -aq migrate)
+
+          test -n "$MIGRATION_CONTAINER"
+
+          test "$(docker inspect \
+            --format '{{.State.Status}}' \
+            "$MIGRATION_CONTAINER")" = "exited"
+
+          test "$(docker inspect \
+            --format '{{.State.ExitCode}}' \
+            "$MIGRATION_CONTAINER")" = "0"
+
+          docker compose \
+            --env-file .env.docker \
+            exec -T backend \
+            python -m alembic current
+
+      - name: Verify PostgreSQL engine
+        run: |
+          docker compose \
+            --env-file .env.docker \
+            exec -T backend \
+            python -c "from backend.app.database.connection import engine; assert engine.dialect.name == 'postgresql'; assert engine.dialect.driver == 'psycopg'; print(engine.dialect.name, engine.dialect.driver)"
+
+      - name: Verify non-root runtime
+        run: |
+          docker compose \
+            --env-file .env.docker \
+            exec -T backend \
+            python -c "import os; assert os.getuid() == 10001; print('Non-root runtime verified')"
+
+      - name: Verify container dependencies
+        run: |
+          docker compose \
+            --env-file .env.docker \
+            exec -T backend \
+            python -m pip check
+
+          docker compose \
+            --env-file .env.docker \
+            exec -T backend \
+            python -c "import torch; assert torch.version.cuda is None; print('CPU-only PyTorch verified')"
+
+      # ==================================
+      # Real PostgreSQL smoke tests
+      # ==================================
+
+      - name: Run PostgreSQL smoke verification
+        run: |
+          docker compose \
+            --env-file .env.docker \
+            exec -T backend \
+            python -m backend.app.scripts.verify_postgres \
+            --confirm-local-demo
+
+      - name: Verify frontend reverse proxy
+        run: |
+          curl -fsS \
+            http://127.0.0.1:8080/nginx-health
+
+          curl -fsS \
+            http://127.0.0.1:8080/api/v1/health/live
+
+          curl -fsS \
+            http://127.0.0.1:8080/api/v1/health/ready
+
+          curl -fsS \
+            http://127.0.0.1:8080/ \
+            -o /tmp/civicai-home.html
+
+          curl -fsS \
+            http://127.0.0.1:8080/login \
+            -o /tmp/civicai-login.html
+
+          cmp /tmp/civicai-home.html \
+              /tmp/civicai-login.html
+
+      # ==================================
+      # Persistence verification
+      # ==================================
+
+      - name: Capture database and evidence state
+        run: |
+          docker compose \
+            --env-file .env.docker \
+            exec -T db \
+            psql -U civicai -d civicai -Atc \
+            "SELECT
+                (SELECT COUNT(*) FROM users),
+                (SELECT COUNT(*) FROM complaints),
+                (SELECT COUNT(*) FROM notifications);" \
+            > /tmp/database-before.txt
+
+          docker compose \
+            --env-file .env.docker \
+            exec -T backend \
+            sh -c 'find /app/storage/complaint_attachments -type f -name "*.img" -exec sha256sum {} + | sort' \
+            > /tmp/attachments-before.txt
+
+          test -s /tmp/attachments-before.txt
+
+      - name: Recreate containers
+        run: |
+          docker compose \
+            --env-file .env.docker \
+            down
+
+          docker compose \
+            --env-file .env.docker \
+            up -d --no-build
+
+          curl --fail --silent --show-error \
+            --retry 20 \
+            --retry-all-errors \
+            --retry-delay 3 \
+            --max-time 15 \
+            http://127.0.0.1:8080/api/v1/health/ready
+
+      - name: Verify persistent database and evidence
+        run: |
+          docker compose \
+            --env-file .env.docker \
+            exec -T db \
+            psql -U civicai -d civicai -Atc \
+            "SELECT
+                (SELECT COUNT(*) FROM users),
+                (SELECT COUNT(*) FROM complaints),
+                (SELECT COUNT(*) FROM notifications);" \
+            > /tmp/database-after.txt
+
+          docker compose \
+            --env-file .env.docker \
+            exec -T backend \
+            sh -c 'find /app/storage/complaint_attachments -type f -name "*.img" -exec sha256sum {} + | sort' \
+            > /tmp/attachments-after.txt
+
+          diff /tmp/database-before.txt \
+               /tmp/database-after.txt
+
+          diff /tmp/attachments-before.txt \
+               /tmp/attachments-after.txt
+
+          echo "Database and evidence persistence verified."
+
+      # ==================================
+      # Database outage and recovery
+      # ==================================
+
+      - name: Verify database failure behavior
+        run: |
+          docker compose \
+            --env-file .env.docker \
+            stop db
+
+          LIVE_STATUS=$(curl \
+            --silent --show-error \
+            --max-time 30 \
+            --output /tmp/live-response.json \
+            --write-out "%{http_code}" \
+            http://127.0.0.1:8080/api/v1/health/live)
+
+          READY_STATUS=$(curl \
+            --silent --show-error \
+            --max-time 40 \
+            --output /tmp/ready-response.json \
+            --write-out "%{http_code}" \
+            http://127.0.0.1:8080/api/v1/health/ready)
+
+          test "$LIVE_STATUS" = "200"
+
+          test "$READY_STATUS" = "503"
+
+          echo "Database outage behavior verified."
+
+      - name: Restore database and verify recovery
+        run: |
+          docker compose \
+            --env-file .env.docker \
+            start db
+
+          curl --fail --silent --show-error \
+            --retry 20 \
+            --retry-all-errors \
+            --retry-delay 3 \
+            --max-time 15 \
+            http://127.0.0.1:8080/api/v1/health/ready
+
+          echo "Database recovery verified."
+
+      # ==================================
+      # Container security
+      # ==================================
+
+      - name: Scan backend image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: civicai-backend:local
+          scan-type: image
+          scanners: vuln
+          format: table
+          exit-code: "1"
+          severity: HIGH,CRITICAL
+          ignore-unfixed: "false"
+          timeout: 10m
+
+      - name: Scan frontend image
+        if: ${{ success() || failure() }}
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: civicai-frontend:local
+          scan-type: image
+          scanners: vuln
+          format: table
+          exit-code: "1"
+          severity: HIGH,CRITICAL
+          ignore-unfixed: "false"
+          timeout: 10m
+
+      # ==================================
+      # Preserve validated release images
+      # ==================================
+
+      - name: Export validated images
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+
+        run: |
+          mkdir -p release-artifacts
+
+          docker save \
+            civicai-backend:local \
+            civicai-frontend:local \
+            | gzip -1 \
+            > release-artifacts/civicai-images.tar.gz
+
+          cd release-artifacts
+
+          sha256sum civicai-images.tar.gz \
+            > SHA256SUMS
+
+      - name: Upload validated images
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+
+        uses: actions/upload-artifact@v4
+        with:
+          name: civicai-images-${{ github.sha }}
+          path: release-artifacts/
+          compression-level: 0
+          retention-days: 1
+          overwrite: true
+          if-no-files-found: error
+
+      # ==================================
+      # Failure diagnostics and cleanup
+      # ==================================
+
+      - name: Print diagnostic logs
+        if: failure()
+        run: |
+          docker compose \
+            --env-file .env.docker \
+            ps -a
+
+          docker compose \
+            --env-file .env.docker \
+            logs --tail 100
+
+      - name: Clean up test infrastructure
+        if: always()
+        run: |
+          docker compose \
+            --env-file .env.docker \
+            down -v --remove-orphans
+
+          rm -f .env.docker
