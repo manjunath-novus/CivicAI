@@ -5,6 +5,7 @@ import {
   UserPlus,
   ShieldCheck,
   ClipboardList,
+  ChartNoAxesCombined,
 } from 'lucide-react'
 
 import {
@@ -13,7 +14,8 @@ import {
 } from 'react-router-dom'
 
 import { useAuth } from '../hooks/useAuth'
-import { ChartNoAxesCombined } from 'lucide-react'
+
+import NotificationBell from '../components/notifications/NotificationBell'
 
 const navigation = [
   {
@@ -23,11 +25,11 @@ const navigation = [
     end: true,
   },
   {
-  label: 'Complaints',
-  path: '/admin/complaints',
-  icon: ClipboardList,
-  end: false,
-},
+    label: 'Complaints',
+    path: '/admin/complaints',
+    icon: ClipboardList,
+    end: false,
+  },
   {
     label: 'User Management',
     path: '/admin/users',
@@ -47,10 +49,11 @@ const navigation = [
     end: false,
   },
   {
-  path: '/admin/analytics',
-  label: 'Analytics',
-  icon: ChartNoAxesCombined,
-},
+    label: 'Analytics',
+    path: '/admin/analytics',
+    icon: ChartNoAxesCombined,
+    end: false,
+  },
 ]
 
 export default function AdminLayout() {
@@ -96,7 +99,10 @@ export default function AdminLayout() {
 
         <div className="admin-sidebar-profile">
           <strong>{user?.name}</strong>
+
           <small>Administrator</small>
+
+          {user && <NotificationBell />}
         </div>
       </aside>
 

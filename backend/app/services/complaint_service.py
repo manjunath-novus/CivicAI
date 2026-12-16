@@ -5,6 +5,8 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
+from sqlalchemy.orm import object_session
+
 from ..core.exceptions import (
     ForbiddenException,
     ConflictException,
@@ -22,6 +24,9 @@ from ..models import (
     ComplaintStatus,
     User,
     UserRole
+)
+from backend.app.services.notification_service import (
+    NotificationService,
 )
 
 from ..schemas.complaint import (
@@ -103,6 +108,13 @@ class ComplaintService:
     # ------------------------------------------
     # ATOMIC TRANSACTION MANAGEMENT
     # ------------------------------------------
+
+    def _notification_service(self, complaint: Complaint) -> NotificationService:
+        # Reuse the session that owns the complaint. Never open a new session.
+        db = object_session(complaint)
+        if db is None:
+            raise RuntimeError("Complaint is not attached to a database session.")
+        return NotificationService(db)
 
     @contextmanager
     def _transaction(self) -> Iterator[None]:
@@ -306,6 +318,10 @@ class ComplaintService:
                 new_status=ComplaintStatus.PENDING,
 
                 remarks="Complaint registered successfully."
+            )
+
+            self._notification_service(complaint).complaint_registered(
+                complaint
             )
 
         return complaint
@@ -546,6 +562,8 @@ class ComplaintService:
                     "Complaint department is inactive."
                 )
 
+            previous_officer_id = complaint.officer_id
+
             complaint.officer_id = officer.id
 
             complaint.status = (
@@ -570,6 +588,11 @@ class ComplaintService:
                     data.remarks
                     or "Municipal officer assigned."
                 )
+            )
+
+            self._notification_service(complaint).officer_assigned(
+                complaint,
+                previous_officer_id=previous_officer_id,
             )
 
         return complaint
@@ -722,6 +745,11 @@ class ComplaintService:
                 new_status=new_status,
 
                 remarks=data.remarks
+            )
+
+            self._notification_service(complaint).status_changed(
+                complaint,
+                previous_status=current_status,
             )
 
         return complaint

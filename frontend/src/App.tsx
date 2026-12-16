@@ -20,6 +20,7 @@ import OfficerComplaintDetails from './pages/officer/OfficerComplaintDetails'
 
 import AdminComplaints from './pages/admin/AdminComplaints'
 import AdminComplaintDetails from './pages/admin/AdminComplaintDetails'
+import NotificationsPage from './pages/NotificationsPage'
 
 import ComplaintsPage from './pages/ComplaintsPage'
 import CreateComplaintPage from './pages/CreateComplaintPage'
@@ -75,7 +76,18 @@ export default function App() {
             path="/complaints/:id"
             element={<ComplaintDetailsPage />}
           />
-
+          <Route
+  element={
+    <ProtectedRoute
+      roles={['citizen', 'admin', 'officer']}
+    />
+  }
+>
+  <Route
+    path="/notifications"
+    element={<NotificationsPage />}
+  />
+</Route>
           <Route
             path="/chatbot"
             element={<ChatbotPage />}

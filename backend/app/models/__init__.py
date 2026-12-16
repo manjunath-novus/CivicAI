@@ -27,7 +27,7 @@ from .conversation import (
 )
 
 from .status_history import ComplaintStatusHistory
-
+from backend.app.models.notification import Notification
 
 __all__ = [
 
