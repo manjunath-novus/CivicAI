@@ -6,6 +6,7 @@ import re
 from uuid import uuid4
 
 from starlette.responses import JSONResponse
+from time import perf_counter
 
 from starlette.types import (
     ASGIApp,
@@ -20,6 +21,7 @@ logger = logging.getLogger(__name__)
 
 
 MAX_JSON_BODY_BYTES = 64 * 1024
+SLOW_REQUEST_THRESHOLD_MS = 1000.0
 
 
 REQUEST_ID_PATTERN = re.compile(
@@ -99,6 +101,7 @@ class SecurityMiddleware:
 
             return
 
+        started_at = perf_counter()
         request_id = self._request_id(scope)
 
         scope.setdefault(
@@ -323,10 +326,24 @@ class SecurityMiddleware:
                 )
 
         finally:
+            duration_ms = (
+                perf_counter() - started_at
+            ) * 1000
 
-            logger.info(
-                "request_id=%s method=%s status=%s",
+            log_level = (
+                logging.WARNING
+                if duration_ms >= SLOW_REQUEST_THRESHOLD_MS
+                else logging.INFO
+            )
+
+            logger.log(
+                log_level,
+                (
+                    "request_id=%s method=%s "
+                    "status=%s duration_ms=%.2f"
+                ),
                 request_id,
                 scope.get("method", ""),
                 status_code,
+                duration_ms,
             )
