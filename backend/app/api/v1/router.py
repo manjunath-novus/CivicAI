@@ -28,6 +28,9 @@ from backend.app.api.v1.assistant import (
 from backend.app.api.v1.analytics import (
     router as analytics_router,
 )
+from backend.app.api.v1.notifications import (
+    router as notifications_router,
+)
 
 # ==========================================
 # CENTRAL API ROUTER
@@ -94,4 +97,7 @@ api_router.include_router(
 )
 api_router.include_router(
     analytics_router
+)
+api_router.include_router(
+    notifications_router
 )

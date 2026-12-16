@@ -11,6 +11,8 @@ import {
 
 import { useAuth } from '../hooks/useAuth'
 
+import NotificationBell from '../components/notifications/NotificationBell'
+
 const navigation = [
   {
     label: 'Overview',
@@ -75,6 +77,8 @@ export default function OfficerLayout() {
           <small>
             Department #{user?.department_id ?? '—'}
           </small>
+
+          {user && <NotificationBell />}
         </div>
       </aside>
 

@@ -1,27 +1,30 @@
 import { useState } from 'react'
 
-import {
-  Building2,
-  Menu,
-  X,
-  Code,
-  LogOut,
-} from 'lucide-react'
+import { Building2, Menu, X, Code, LogOut } from 'lucide-react'
 
 import {
   Link,
   NavLink,
   Outlet,
   useNavigate,
+  useLocation,
 } from 'react-router-dom'
 
 import { useAuth } from '../hooks/useAuth'
+import NotificationBell from '../components/notifications/NotificationBell'
 
 export default function PublicLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
-
   const { user, logout, loading } = useAuth()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+
+  // The protected portal layouts have their own notification bell.
+  const portalHasBell =
+    (user?.role === 'admin' &&
+      (pathname === '/admin' || pathname.startsWith('/admin/'))) ||
+    (user?.role === 'officer' &&
+      (pathname === '/officer' || pathname.startsWith('/officer/')))
 
   function handleLogout() {
     logout()
@@ -41,19 +44,15 @@ export default function PublicLayout() {
             <span className="brand-icon">
               <Building2 size={25} />
             </span>
-
             <span>
               Civic<span className="brand-accent">AI</span>
-
               <small>SMART MUNICIPAL SERVICES</small>
             </span>
           </Link>
 
           <button
             className="mobile-menu-button"
-            aria-label={
-              menuOpen ? 'Close menu' : 'Open menu'
-            }
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen(!menuOpen)}
           >
@@ -62,26 +61,16 @@ export default function PublicLayout() {
 
           <nav
             aria-label="Main navigation"
-            className={
-              `main-nav ${menuOpen ? 'nav-open' : ''}`
-            }
+            className={`main-nav ${menuOpen ? 'nav-open' : ''}`}
             onClick={() => setMenuOpen(false)}
           >
             <NavLink to="/" end>Home</NavLink>
 
             {(!user || user.role === 'citizen') && (
               <>
-                <NavLink to="/complaints">
-                  Complaints
-                </NavLink>
-
-                <NavLink to="/chatbot">
-                  AI Assistant
-                </NavLink>
-
-                <NavLink to="/assistant">
-                 AI Assistant
-                </NavLink>
+                <NavLink to="/complaints">Complaints</NavLink>
+                <NavLink to="/chatbot">Chatbot</NavLink>
+                <NavLink to="/assistant">AI Assistant</NavLink>
               </>
             )}
 
@@ -89,18 +78,14 @@ export default function PublicLayout() {
               user ? (
                 <>
                   {user.role === 'admin' ? (
-  <NavLink to="/admin">
-    Admin Portal
-  </NavLink>
-) : user.role === 'officer' ? (
-  <NavLink to="/officer">
-    Officer Portal
-  </NavLink>
-) : (
-  <NavLink to="/dashboard">
-    Dashboard
-  </NavLink>
-)}
+                    <NavLink to="/admin">Admin Portal</NavLink>
+                  ) : user.role === 'officer' ? (
+                    <NavLink to="/officer">Officer Portal</NavLink>
+                  ) : (
+                    <NavLink to="/dashboard">Dashboard</NavLink>
+                  )}
+
+                  {!portalHasBell && <NotificationBell />}
 
                   <button
                     className="button button-outline"
@@ -112,14 +97,8 @@ export default function PublicLayout() {
                 </>
               ) : (
                 <>
-                  <NavLink to="/login">
-                    Sign In
-                  </NavLink>
-
-                  <Link
-                    to="/register"
-                    className="button button-primary"
-                  >
+                  <NavLink to="/login">Sign In</NavLink>
+                  <Link to="/register" className="button button-primary">
                     Get Started
                   </Link>
                 </>
@@ -137,17 +116,12 @@ export default function PublicLayout() {
         <div className="container footer-inner">
           <div>
             <strong>CivicAI</strong>
-
-            <p>
-              AI-powered municipal grievance management.
-            </p>
-
+            <p>AI-powered municipal grievance management.</p>
             <small>
               Academic demonstration project.
               Not an official government service.
             </small>
           </div>
-
           <a
             href="https://github.com/manjunath-novus/CivicAI"
             target="_blank"
