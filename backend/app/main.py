@@ -13,6 +13,9 @@ from .core.logging import (
 from .core.exceptions import (
     register_exception_handlers
 )
+from backend.app.core.security_middleware import (
+    SecurityMiddleware,
+)
 
 from .api.v1.router import api_router
 
@@ -64,7 +67,7 @@ def create_app() -> FastAPI:
 
         redoc_url="/redoc"
     )
-
+    application.add_middleware(SecurityMiddleware)
     application.add_middleware(
 
         CORSMiddleware,
