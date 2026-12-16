@@ -31,6 +31,9 @@ from backend.app.api.v1.analytics import (
 from backend.app.api.v1.notifications import (
     router as notifications_router,
 )
+from .operational_health import (
+    router as operational_health_router,
+)
 
 # ==========================================
 # CENTRAL API ROUTER
@@ -100,4 +103,7 @@ api_router.include_router(
 )
 api_router.include_router(
     notifications_router
+)
+api_router.include_router(
+    operational_health_router
 )
