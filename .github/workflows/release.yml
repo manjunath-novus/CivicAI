@@ -1,0 +1,97 @@
+name: Publish Validated Container Images
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+
+  publish:
+    name: Publish to GHCR
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 20
+
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+
+    steps:
+
+      - name: Download validated images
+        uses: actions/download-artifact@v4
+        with:
+          name: civicai-images-${{ github.sha }}
+          path: release-artifacts
+
+      - name: Verify image archive checksum
+        working-directory: release-artifacts
+        run: sha256sum -c SHA256SUMS
+
+      - name: Load validated application images
+        run: |
+          docker load \
+            --input release-artifacts/civicai-images.tar.gz
+
+          docker image inspect civicai-backend:local
+
+          docker image inspect civicai-frontend:local
+
+      - name: Authenticate to GitHub Container Registry
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+        run: |
+          printf '%s' "$GHCR_TOKEN" \
+            | docker login ghcr.io \
+                --username "$GITHUB_ACTOR" \
+                --password-stdin
+
+      - name: Tag and publish application images
+        run: |
+          set -euo pipefail
+
+          REPOSITORY="${GITHUB_REPOSITORY,,}"
+
+          TAG="sha-${GITHUB_SHA}"
+
+          BACKEND_IMAGE="ghcr.io/${REPOSITORY}-backend:${TAG}"
+
+          FRONTEND_IMAGE="ghcr.io/${REPOSITORY}-frontend:${TAG}"
+
+          docker tag \
+            civicai-backend:local \
+            "$BACKEND_IMAGE"
+
+          docker tag \
+            civicai-frontend:local \
+            "$FRONTEND_IMAGE"
+
+          docker push "$BACKEND_IMAGE"
+
+          docker push "$FRONTEND_IMAGE"
+
+          echo "Backend image: $BACKEND_IMAGE"
+
+          echo "Frontend image: $FRONTEND_IMAGE"
+
+      - name: Write release summary
+        run: |
+          REPOSITORY="${GITHUB_REPOSITORY,,}"
+
+          {
+            echo "## CivicAI Container Release"
+            echo ""
+            echo "Commit: ${GITHUB_SHA}"
+            echo ""
+            echo "- Backend: ghcr.io/${REPOSITORY}-backend:sha-${GITHUB_SHA}"
+            echo "- Frontend: ghcr.io/${REPOSITORY}-frontend:sha-${GITHUB_SHA}"
+            echo ""
+            echo "Published after mandatory CI and security validation."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Logout from container registry
+        if: always()
+        run: docker logout ghcr.io
