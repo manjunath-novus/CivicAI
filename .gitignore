@@ -51,3 +51,7 @@ Thumbs.db
 
 # Generated municipal knowledge index
 /backend/knowledge_artifacts/
+
+# Docker runtime secrets
+.env.docker
+.env.docker.local

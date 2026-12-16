@@ -1,7 +1,53 @@
 from sqlalchemy import create_engine, event
 
 from ..core.config import get_settings
+from sqlalchemy import create_engine
+from sqlalchemy.engine import make_url
 
+from backend.app.core.config import get_settings
+
+
+settings = get_settings()
+
+database_url = make_url(
+    str(settings.DATABASE_URL)
+)
+
+is_sqlite = (
+    database_url.get_backend_name()
+    == "sqlite"
+)
+
+engine_options = {
+    "pool_pre_ping": True,
+}
+
+if is_sqlite:
+
+    engine_options["connect_args"] = {
+        "check_same_thread": False,
+    }
+
+else:
+
+    engine_options.update({
+        "pool_size": 5,
+
+        "max_overflow": 10,
+
+        "pool_timeout": 10,
+
+        "pool_recycle": 1800,
+
+        "connect_args": {
+            "connect_timeout": 5,
+        },
+    })
+
+engine = create_engine(
+    database_url,
+    **engine_options,
+)
 
 def create_database_engine(database_url: str):
 

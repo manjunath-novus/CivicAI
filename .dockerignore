@@ -1,0 +1,47 @@
+# Git metadata
+.git
+.github
+
+# Python environment
+.venv
+venv
+env
+
+# Python caches
+**/__pycache__
+**/*.pyc
+**/*.pyo
+.pytest_cache
+**/.pytest_cache
+.mypy_cache
+.ruff_cache
+
+# Local environment and secrets
+.env
+.env.*
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+
+# Local databases
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# Runtime data
+storage
+logs
+**/*.log
+
+# Frontend has a separate build context
+frontend
+
+# Coverage
+.coverage
+htmlcov
+
+# Editor configuration
+.vscode
+.idea

@@ -1,0 +1,180 @@
+name: civicai
+
+x-backend-environment: &backend-environment
+  DATABASE_URL: "postgresql+psycopg://${POSTGRES_USER:-civicai}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-civicai}"
+
+  JWT_SECRET_KEY: "${JWT_SECRET_KEY:?Set JWT_SECRET_KEY}"
+
+  CIVICAI_ATTACHMENT_STORAGE: "/app/storage/complaint_attachments"
+
+  CIVICAI_AI_ENABLED: "false"
+
+services:
+
+  # ==========================================
+  # PostgreSQL database
+  # ==========================================
+
+  db:
+    image: postgres:17-alpine
+
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB:-civicai}"
+
+      POSTGRES_USER: "${POSTGRES_USER:-civicai}"
+
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"
+
+      interval: 5s
+
+      timeout: 5s
+
+      retries: 12
+
+      start_period: 10s
+
+    networks:
+      - civicai_network
+
+  # ==========================================
+  # Alembic migration job
+  # ==========================================
+
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: civicai-backend:local
+
+    restart: "no"
+
+    environment:
+      <<: *backend-environment
+
+    command:
+      - python
+      - -m
+      - alembic
+      - upgrade
+      - head
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    networks:
+      - civicai_network
+
+  # ==========================================
+  # FastAPI backend
+  # ==========================================
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: civicai-backend:local
+
+    restart: unless-stopped
+
+    environment:
+      <<: *backend-environment
+
+    volumes:
+      - attachment_data:/app/storage/complaint_attachments
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+      migrate:
+        condition: service_completed_successfully
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=5).close()"
+
+      interval: 15s
+
+      timeout: 10s
+
+      retries: 5
+
+      start_period: 60s
+
+    networks:
+      - civicai_network
+
+  # ==========================================
+  # React + Nginx frontend
+  # ==========================================
+
+  frontend:
+    build:
+      context: ./frontend
+
+      dockerfile: Dockerfile
+
+      args:
+        VITE_API_BASE_URL: /api/v1
+
+    image: civicai-frontend:local
+
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:${CIVICAI_HTTP_PORT:-8080}:80"
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1/nginx-health
+
+      interval: 15s
+
+      timeout: 5s
+
+      retries: 3
+
+    networks:
+      - civicai_network
+
+# ==========================================
+# Persistent storage
+# ==========================================
+
+volumes:
+  postgres_data:
+
+  attachment_data:
+
+# ==========================================
+# Application network
+# ==========================================
+
+networks:
+  civicai_network:
+    driver: bridge
