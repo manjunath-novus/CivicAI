@@ -170,6 +170,5 @@ Unauthorized access to an individual complaint may return
 - Officer reassignment is not implemented.
 - Concurrent complaint update protection requires further work.
 - Status history is not a comprehensive field-level audit log.
-- Notifications and SLA tracking are not implemented.
-- Attachment uploads and map interfaces are future features.
+- In-app notifications, complaint attachment uploads and map-oriented location interfaces are implemented; SLA tracking is not.
 - Production security auditing remains pending.
