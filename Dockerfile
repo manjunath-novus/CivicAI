@@ -62,7 +62,11 @@ COPY --from=dependencies \
     /opt/venv \
     /opt/venv
 
-RUN python -m pip install \
+RUN /usr/local/bin/python -m pip install \
+    --no-cache-dir \
+    --upgrade \
+    "setuptools==84.2.1" \
+    && /opt/venv/bin/python -m pip install \
     --no-cache-dir \
     --upgrade \
     "setuptools==84.2.1"
