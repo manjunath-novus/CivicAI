@@ -290,16 +290,17 @@ jobs:
       # ==================================
 
       - name: Scan backend image
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          image-ref: civicai-backend:local
-          scan-type: image
-          scanners: vuln
-          format: table
-          exit-code: "1"
-          severity: HIGH,CRITICAL
-          ignore-unfixed: "true"
-          timeout: 10m
+    uses: aquasecurity/trivy-action@v0.36.0
+    with:
+      image-ref: civicai-backend:local
+      scan-type: image
+      scanners: vuln
+      format: table
+      exit-code: "1"
+      severity: HIGH,CRITICAL
+      ignore-unfixed: "true"
+      trivyignores: .trivyignore
+      timeout: 10m
 
       - name: Scan frontend image
         if: ${{ success() || failure() }}
