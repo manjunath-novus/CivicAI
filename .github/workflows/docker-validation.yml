@@ -285,22 +285,22 @@ jobs:
 
           echo "Database recovery verified."
 
-      # ==================================
+     # ==================================
       # Container security
       # ==================================
 
       - name: Scan backend image
-    uses: aquasecurity/trivy-action@v0.36.0
-    with:
-      image-ref: civicai-backend:local
-      scan-type: image
-      scanners: vuln
-      format: table
-      exit-code: "1"
-      severity: HIGH,CRITICAL
-      ignore-unfixed: "true"
-      trivyignores: .trivyignore
-      timeout: 10m
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: civicai-backend:local
+          scan-type: image
+          scanners: vuln
+          format: table
+          exit-code: "1"
+          severity: HIGH,CRITICAL
+          ignore-unfixed: "true"
+          trivyignores: .trivyignore
+          timeout: 10m
 
       - name: Scan frontend image
         if: ${{ success() || failure() }}
@@ -320,8 +320,8 @@ jobs:
       # ==================================
 
       - name: Export validated images
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-
+        
+      if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         run: |
           mkdir -p release-artifacts
 
@@ -337,8 +337,7 @@ jobs:
             > SHA256SUMS
 
       - name: Upload validated images
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-
+      if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         uses: actions/upload-artifact@v4
         with:
           name: civicai-images-${{ github.sha }}
@@ -353,7 +352,7 @@ jobs:
       # ==================================
 
       - name: Print diagnostic logs
-        if: failure()
+      if: failure()
         run: |
           docker compose \
             --env-file .env.docker \
@@ -364,7 +363,7 @@ jobs:
             logs --tail 100
 
       - name: Clean up test infrastructure
-        if: always()
+      if: always()
         run: |
           docker compose \
             --env-file .env.docker \
