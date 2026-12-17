@@ -7,16 +7,12 @@ permissions:
   contents: read
 
 jobs:
-
   validate:
     name: Container Integration Tests
-
     runs-on: ubuntu-latest
-
     timeout-minutes: 45
 
     steps:
-
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
@@ -64,6 +60,7 @@ jobs:
       # ==================================
 
       - name: Build backend and frontend
+        id: build_images
         run: |
           docker compose \
             --env-file .env.docker \
@@ -111,7 +108,7 @@ jobs:
           docker compose \
             --env-file .env.docker \
             exec -T backend \
-            python -m alembic current
+            python -m alembic current --check-heads
 
       - name: Verify PostgreSQL engine
         run: |
@@ -285,7 +282,7 @@ jobs:
 
           echo "Database recovery verified."
 
-     # ==================================
+      # ==================================
       # Container security
       # ==================================
 
@@ -303,7 +300,7 @@ jobs:
           timeout: 10m
 
       - name: Scan frontend image
-        if: ${{ success() || failure() }}
+        if: ${{ !cancelled() && steps.build_images.outcome == 'success' }}
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: civicai-frontend:local
@@ -320,7 +317,6 @@ jobs:
       # ==================================
 
       - name: Export validated images
-        
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         run: |
           mkdir -p release-artifacts
@@ -354,19 +350,23 @@ jobs:
       - name: Print diagnostic logs
         if: failure()
         run: |
-          docker compose \
-            --env-file .env.docker \
-            ps -a
+          if [ -f .env.docker ]; then
+            docker compose \
+              --env-file .env.docker \
+              ps -a || true
 
-          docker compose \
-            --env-file .env.docker \
-            logs --tail 100
+            docker compose \
+              --env-file .env.docker \
+              logs --tail 100 || true
+          fi
 
       - name: Clean up test infrastructure
         if: always()
         run: |
-          docker compose \
-            --env-file .env.docker \
-            down -v --remove-orphans
+          if [ -f .env.docker ]; then
+            docker compose \
+              --env-file .env.docker \
+              down -v --remove-orphans || true
+          fi
 
           rm -f .env.docker
