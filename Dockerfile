@@ -37,6 +37,11 @@ RUN python -c "import torch; assert torch.version.cuda is None; print('CPU-only 
 
 FROM python:3.14-slim AS runtime
 
+RUN python -m pip install \
+    --no-cache-dir \
+    --upgrade \
+    "setuptools==84.2.1"
+
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH="/opt/venv/bin:$PATH"
