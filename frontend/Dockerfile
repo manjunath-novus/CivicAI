@@ -22,7 +22,7 @@ RUN npm run build
 # Stage 2: Nginx static frontend
 # ==========================================
 
-FROM nginx:stable-bookworm AS runtime
+FROM nginx:stable-trixie AS runtime
 
 RUN apt-get update \
     && apt-get upgrade -y \
