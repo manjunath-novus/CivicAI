@@ -41,6 +41,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH="/opt/venv/bin:$PATH"
 
+RUN /usr/local/bin/python -m pip install \
+    --no-cache-dir \
+    --upgrade \
+    "setuptools==84.2.1"
+
 WORKDIR /app
 
 RUN groupadd --gid 10001 civicai \
