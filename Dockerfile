@@ -42,6 +42,10 @@ RUN python -c "import torch; assert torch.version.cuda is None; print('CPU-only 
 
 FROM python:3.14-slim AS runtime
 
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
+    && rm -rf /var/lib/apt/lists/*
+
 RUN python -m pip install \
     --no-cache-dir \
     --upgrade \
