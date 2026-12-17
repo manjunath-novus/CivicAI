@@ -28,6 +28,11 @@ RUN --mount=type=cache,target=/root/.cache/pip \
     --resume-retries 20 \
     -r requirements.txt
 
+RUN python -m pip install \
+    --no-cache-dir \
+    --upgrade \
+    "setuptools==84.2.1"
+
 # Verify CPU-only PyTorch
 RUN python -c "import torch; assert torch.version.cuda is None; print('CPU-only PyTorch:', torch.__version__)"
 
@@ -36,6 +41,15 @@ RUN python -c "import torch; assert torch.version.cuda is None; print('CPU-only 
 # ==========================================
 
 FROM python:3.14-slim-trixie AS runtime
+
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN python -m pip install \
+    --no-cache-dir \
+    --upgrade \
+    "setuptools==84.2.1"
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
