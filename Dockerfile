@@ -1,4 +1,4 @@
-FROM python:3.14-slim-trixie AS dependencies
+FROM python:3.15-slim-trixie AS dependencies
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -40,7 +40,7 @@ RUN python -c "import torch; assert torch.version.cuda is None; print('CPU-only 
 # Runtime stage
 # ==========================================
 
-FROM python:3.14-slim-trixie AS runtime
+FROM python:3.15-slim-trixie AS runtime
 
 RUN apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
