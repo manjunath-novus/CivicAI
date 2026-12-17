@@ -323,7 +323,7 @@ npm run build
 | Frontend lint             | 0 errors             |
 | Frontend production build | Passed               |
 
-The backend result was reported as `747 passed in 263.45s`. Frontend checks were reported as successful; no frontend test count is stated here.
+The backend result was reported as `747 passed in 263.45s`. Frontend tests reported 205 passed across 16 files.
 
 Passing tests do not establish complete code coverage, production readiness or a security certification.
 
