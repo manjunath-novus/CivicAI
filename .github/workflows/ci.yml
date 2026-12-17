@@ -1,14 +1,13 @@
+
 name: CivicAI CI
 
 on:
   pull_request:
     branches:
       - main
-
   push:
     branches:
       - main
-
   workflow_dispatch:
 
 permissions:
@@ -19,16 +18,10 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-
-  # ========================================
   # Backend tests
-  # ========================================
-
   backend:
     name: Backend Tests
-
     runs-on: ubuntu-latest
-
     timeout-minutes: 30
 
     env:
@@ -39,7 +32,6 @@ jobs:
       TRANSFORMERS_OFFLINE: "1"
 
     steps:
-
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
@@ -59,7 +51,6 @@ jobs:
           import secrets
 
           secret = secrets.token_hex(32)
-
           print(f"::add-mask::{secret}")
 
           with open(os.environ["GITHUB_ENV"], "a") as file:
@@ -94,25 +85,17 @@ jobs:
       - name: Run backend regression
         run: |
           mkdir -p reports
-
           python -m pytest backend/tests \
             -q \
             --junitxml=reports/backend-tests.xml
 
-            - name: Install isolated security auditor
+      - name: Install isolated security auditor
         run: |
           python -m venv "$RUNNER_TEMP/audit-venv"
           "$RUNNER_TEMP/audit-venv/bin/python" -m pip install pip-audit
 
       - name: Audit installed Python dependencies
         run: |
-          SITE_PACKAGES=$(python -c \
-            "import sysconfig; print(sysconfig.get_path('purelib'))")
-
-          "$RUNNER_TEMP/audit-venv/bin/pip-audit" \
-            --vulnerability-service osv \
-            --strict \
-            --path "$SITE_PACKAGES"
           SITE_PACKAGES=$(python -c \
             "import sysconfig; print(sysconfig.get_path('purelib'))")
 
@@ -130,15 +113,10 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # ========================================
   # Frontend tests
-  # ========================================
-
   frontend:
     name: Frontend Tests
-
     runs-on: ubuntu-latest
-
     timeout-minutes: 20
 
     defaults:
@@ -146,7 +124,6 @@ jobs:
         working-directory: frontend
 
     steps:
-
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
@@ -171,38 +148,24 @@ jobs:
       - name: Build frontend
         run: npm run build
 
-  # ========================================
   # Dependency security
-  # ========================================
-
   security:
     name: Dependency Security
-
     uses: ./.github/workflows/security.yml
 
-  # ========================================
   # Docker and PostgreSQL validation
-  # ========================================
-
   docker-validation:
     name: Docker Validation
-
     needs:
       - backend
       - frontend
       - security
-
     uses: ./.github/workflows/docker-validation.yml
 
-  # ========================================
   # Required quality gate
-  # ========================================
-
   quality-gate:
     name: Quality Gate
-
     if: ${{ always() }}
-
     needs:
       - backend
       - frontend
@@ -210,11 +173,9 @@ jobs:
       - docker-validation
 
     runs-on: ubuntu-latest
-
     timeout-minutes: 5
 
     steps:
-
       - name: Verify all required checks
         env:
           BACKEND_RESULT: ${{ needs.backend.result }}
@@ -232,13 +193,9 @@ jobs:
 
           echo "All CivicAI quality checks passed."
 
-  # ========================================
   # Continuous delivery
-  # ========================================
-
   release:
     name: Publish Validated Images
-
     needs:
       - quality-gate
 
