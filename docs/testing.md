@@ -2,9 +2,7 @@
 
 ## 1. Testing Strategy
 
-CivicAI uses automated testing to verify application
-behavior, business logic, security restrictions and
-database integrity.
+CivicAI uses automated testing to verify application behavior, business logic, security restrictions and database integrity.
 
 The testing strategy includes:
 
@@ -19,6 +17,8 @@ The testing strategy includes:
 
 ## 2. Testing Technologies
 
+### Backend
+
 - Pytest
 - FastAPI TestClient
 - SQLAlchemy
@@ -27,18 +27,42 @@ The testing strategy includes:
 - Parameterized tests
 - Monkeypatch-based fault injection
 
-## 3. Running All Tests
+### Frontend
 
-From the project root, with the virtual environment active:
+- Vitest
+- React Testing Library
+- npm scripts
+- Oxlint
+
+## 3. Running Backend Tests
+
+From the project root, with the Python virtual environment active:
+
+Run the complete backend test suite:
 
 ```bash
 python -m pytest
 ```
 
-No running Uvicorn server is required for the
-in-process API integration tests.
+Run with verbose output:
 
-## 4. Running Individual Test Suites
+```bash
+python -m pytest -v
+```
+
+No running Uvicorn server is required for the in-process API integration tests.
+
+### Latest Recorded Backend Result
+
+The latest reported local backend regression run completed with:
+
+```text
+747 passed in 263.45s
+```
+
+This is a recorded local result, not a guarantee that every subsequent code change has been tested. Run the suite again after making changes to confirm the current result.
+
+## 4. Running Individual Backend Test Suites
 
 ### Citizen APIs
 
@@ -76,7 +100,41 @@ python -m pytest backend/tests/test_complaint_reliability.py -v
 python -m pytest backend/tests/test_complaint_migrations.py -v
 ```
 
-## 5. Debugging Test Failures
+## 5. Running Frontend Checks
+
+Open a terminal in the frontend directory:
+
+```bash
+cd frontend
+```
+
+Install the exact dependencies recorded in the lockfile:
+
+```bash
+npm ci
+```
+
+Run frontend tests:
+
+```bash
+npm test
+```
+
+Run lint checks:
+
+```bash
+npm run lint
+```
+
+Create a production build:
+
+```bash
+npm run build
+```
+
+The frontend test, lint and production-build checks have been reported as passing in the project's local verification. No frontend test count is published here because a current, independently verified count is not recorded in this guide.
+
+## 6. Debugging Backend Test Failures
 
 Stop at the first failure:
 
@@ -96,17 +154,15 @@ Run tests matching a keyword:
 python -m pytest -k "rolls_back" -v
 ```
 
-## 6. Test Isolation
+## 7. Test Isolation
 
-Complaint integration tests use temporary databases
-provided by shared pytest fixtures.
+Complaint integration tests use temporary databases provided by shared pytest fixtures.
 
 Tests create fictional accounts and complaint records.
 
-The development database is not intended to be modified
-by these automated integration tests.
+The development database is not intended to be modified by these automated integration tests.
 
-## 7. End-to-End Complaint Workflow
+## 8. End-to-End Complaint Workflow
 
 Automated tests verify the following workflow:
 
@@ -121,7 +177,7 @@ Automated tests verify the following workflow:
 9. Close the complaint as its citizen owner.
 10. Verify persistent complaint and history records.
 
-## 8. Security and Reliability Coverage
+## 9. Security and Reliability Coverage
 
 Automated scenarios include:
 
@@ -138,17 +194,7 @@ Automated scenarios include:
 - Transaction rollback and recovery.
 - Complaint reference uniqueness sampling.
 
-## 9. Phase 3 Regression Target
-
-The planned cumulative regression suite contains 315 tests
-after Phase 3, Step 15.
-
-Actual test results must be confirmed by running Pytest.
-
-Passing these tests does not imply complete code coverage
-or comprehensive production security certification.
-
-## 10. Additional Verification
+## 10. Additional Backend Verification
 
 Check database schema consistency:
 
@@ -164,15 +210,19 @@ python -m pip check
 
 ## 11. Pre-Pull-Request Requirements
 
-Before creating a pull request:
+Before creating or updating a pull request:
 
-- Run the relevant new tests.
-- Run the complete regression suite.
+- Run the relevant new backend tests.
+- Run the complete backend regression suite.
+- Run frontend tests.
+- Run frontend lint checks.
+- Run the frontend production build.
 - Resolve test failures.
 - Verify dependency consistency.
 - Verify database migration consistency.
 - Review staged Git changes.
 - Confirm sensitive files are not included.
 
-Manual Swagger testing is optional for exploratory
-testing and project demonstrations.
+Manual Swagger testing is optional for exploratory testing and project demonstrations.
+
+Passing automated tests does not imply complete code coverage, production readiness or comprehensive security certification.

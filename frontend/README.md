@@ -1,32 +1,81 @@
-# React + TypeScript + Vite
+# CivicAI Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The CivicAI frontend is a React and TypeScript application built with Vite.
 
-Currently, two official plugins are available:
+It provides the web interface for citizens, administrators and municipal officers to interact with CivicAI.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Prerequisites
 
-## React Compiler
+- Node.js compatible with the project dependencies.
+- npm.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Installation
 
-## Expanding the Oxlint configuration
+From the repository root:
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+cd frontend
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Install dependencies using the committed lockfile:
+
+```bash
+npm ci
+```
+
+`npm ci` performs a clean dependency installation based on `package-lock.json`.
+
+## Development Server
+
+Start the Vite development server:
+
+```bash
+npm run dev
+```
+
+Vite prints the local development URL in the terminal.
+
+Open that URL in your browser to access the frontend.
+
+## Running Tests
+
+Execute the frontend test suite:
+
+```bash
+npm test
+```
+
+The frontend tests use the project's configured testing tools.
+
+## Linting
+
+Run frontend lint checks:
+
+```bash
+npm run lint
+```
+
+Resolve lint errors before submitting changes.
+
+## Production Build
+
+Generate the production frontend build:
+
+```bash
+npm run build
+```
+
+The generated production assets are written to the configured Vite build output directory.
+
+## Development Workflow
+
+Before submitting frontend changes, run:
+
+```bash
+npm ci
+npm test
+npm run lint
+npm run build
+```
+
+Ensure the frontend tests pass, lint checks report no errors and the production build completes successfully.

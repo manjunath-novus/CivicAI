@@ -1,14 +1,14 @@
 # Phase 3 Release Notes
 
+> **Historical document:** These notes describe the CivicAI Phase 3 snapshot at the time of the municipal complaint management release. They are retained for project history and are not a statement of the current project status or feature set. Refer to the root [README](../README.md) and current documentation for the overall project status.
+
 ## Release
 
 CivicAI — Municipal Complaint Management
 
 ## Overview
 
-Phase 3 introduces the municipal grievance management
-backend, building on the project foundation, database
-infrastructure and authentication system.
+Phase 3 introduces the municipal grievance management backend, building on the project foundation, database infrastructure and authentication system.
 
 ## Delivered Functionality
 
@@ -30,20 +30,15 @@ infrastructure and authentication system.
 
 ### Citizen APIs
 
-Six authenticated complaint management endpoints
-for complaint registration, tracking, listing,
-history retrieval and permitted status updates.
+Six authenticated complaint management endpoints for complaint registration, tracking, listing, history retrieval and permitted status updates.
 
 ### Administrator APIs
 
-Six authenticated endpoints for complaint listing,
-inspection, officer assignment, priority management
-and administrative lifecycle operations.
+Six authenticated endpoints for complaint listing, inspection, officer assignment, priority management and administrative lifecycle operations.
 
 ### Municipal Officer APIs
 
-Four authenticated endpoints for assigned complaint
-listing, inspection, history and status updates.
+Four authenticated endpoints for assigned complaint listing, inspection, history and status updates.
 
 ### Security
 
@@ -98,9 +93,6 @@ The actual passing test count must be verified locally.
 
 Phase 4 — Intelligent Grievance Chatbot
 
-The next phase will introduce conversational complaint
-registration, structured information collection,
-conversation state management and chatbot API endpoints.
+The next phase will introduce conversational complaint registration, structured information collection, conversation state management and chatbot API endpoints.
 
-CivicAI remains an educational prototype using fictional
-municipal grievance data.
+CivicAI remains an educational prototype using fictional municipal grievance data.
