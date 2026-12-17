@@ -99,15 +99,20 @@ jobs:
             -q \
             --junitxml=reports/backend-tests.xml
 
-      - name: Install isolated security auditor
+            - name: Install isolated security auditor
         run: |
           python -m venv "$RUNNER_TEMP/audit-venv"
+          "$RUNNER_TEMP/audit-venv/bin/python" -m pip install pip-audit
 
-          "$RUNNER_TEMP/audit-venv/bin/python" \
-            -m pip install pip-audit
-
-            - name: Audit installed Python dependencies
+      - name: Audit installed Python dependencies
         run: |
+          SITE_PACKAGES=$(python -c \
+            "import sysconfig; print(sysconfig.get_path('purelib'))")
+
+          "$RUNNER_TEMP/audit-venv/bin/pip-audit" \
+            --vulnerability-service osv \
+            --strict \
+            --path "$SITE_PACKAGES"
           SITE_PACKAGES=$(python -c \
             "import sysconfig; print(sysconfig.get_path('purelib'))")
 
