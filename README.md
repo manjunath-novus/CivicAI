@@ -1,75 +1,233 @@
 # CivicAI
 
-## AI-Powered Municipal Grievance Management System
+### AI-Powered Municipal Grievance Management Platform
 
-Connecting citizens and municipal authorities through intelligent complaint management.
+**Connecting citizens, municipal administrators, and officers through intelligent complaint management.**
+
+<p align="center">
+  A full-stack civic technology platform for registering, classifying, routing, tracking, and resolving municipal grievances.
+</p>
+
+---
 
 ## Project Overview
 
-CivicAI is a full-stack civic technology platform under development that aims to simplify municipal complaint registration, classification, tracking and resolution using artificial intelligence and modern web technologies.
+CivicAI is a full-stack municipal grievance management platform designed to improve communication between citizens and municipal authorities.
 
-The system is designed to provide separate portals for citizens, municipal officers and administrators.
+The platform provides a structured complaint lifecycle supported by role-based access control, intelligent complaint classification, AI-assisted knowledge retrieval, geographic information, analytics, and notifications.
 
-CivicAI is an academic and portfolio prototype. It is not affiliated with an official government grievance management service.
+It provides three primary user experiences:
 
-## Current Version
+- **Citizens:** Register complaints, track progress, communicate with the system, and follow resolution updates.
+- **Municipal administrators:** Manage departments, users, assignments, priorities, and complaint operations.
+- **Municipal officers:** Investigate assigned complaints, update progress, and record resolutions.
 
-Version: 0.2.0
+CivicAI combines conventional backend engineering with AI-assisted functionality to demonstrate how modern software systems can improve municipal service workflows.
 
-Development stage: Phase 2 — Database and Authentication
+> **Project status:** Completed academic and portfolio prototype covering all 12 planned development phases. CivicAI is not affiliated with a government agency and is not an official municipal grievance service. Use fictional demonstration data only.
 
-## Implemented Features
+## Project Information
 
-### Backend Foundation
+| Attribute | Details |
+|---|---|
+| Project | CivicAI |
+| Version | 0.2.0 |
+| Category | Full-stack civic technology |
+| Architecture | Modular monolith |
+| Backend | Python, FastAPI |
+| Frontend | React, TypeScript, Vite |
+| Database | SQLite and PostgreSQL |
+| AI capabilities | Classification, retrieval, RAG, optional LLM generation |
+| Testing | Pytest, Vitest, Testing Library |
+| Deployment | Docker and Docker Compose |
+| Development status | All 12 planned phases completed |
 
-- FastAPI application architecture
-- Versioned REST APIs
-- Environment-based configuration
-- Centralized logging
-- Centralized exception handling
-- CORS middleware
-- OpenAPI documentation
-- Swagger UI and ReDoc
+## Key Features
 
-### Database Management
+### 1. Complaint Management
 
-- SQLAlchemy ORM
-- SQLite development database
-- Alembic database migrations
-- User and department models
-- Database relationships
-- Unique constraints and indexes
-- Foreign key enforcement
-- Eight default municipal departments
+- Citizen complaint registration.
+- Unique complaint reference generation.
+- Rule-based department routing.
+- Complaint categorization.
+- Administrator-controlled officer assignment.
+- Complaint priority management.
+- Officer investigation workflow.
+- Complaint resolution and rejection.
+- Citizen complaint closure and reopening.
+- Complaint status history.
+- Actor tracking for complaint updates.
+- Complaint searching, filtering, and pagination.
+- Geographic coordinate validation.
+- Complaint ownership and resource-level authorization.
+- Transaction management and rollback protection.
 
-### Authentication and Security
+### 2. Role-Based Application
 
-- Citizen registration
-- Administrator creation utility
-- Municipal officer account creation
-- Argon2id password hashing
-- JWT access tokens
-- Token expiration validation
-- Token signature verification
-- Role-based access control
-- Duplicate account prevention
-- Inactive account rejection
-- Pydantic input validation
-- Protected API endpoints
+CivicAI supports three primary roles.
 
-### Administrator Functionality
+| Role | Main capabilities |
+|---|---|
+| Citizen | Register, authenticate, submit and track complaints |
+| Administrator | Manage users, departments, assignments, and complaints |
+| Officer | View assigned complaints, investigate, and update resolutions |
 
-- Administrator login
-- Basic administrator dashboard endpoint
-- Paginated user listing
-- Department creation
-- Officer account creation
+Security is enforced at both the API and resource-access levels.
 
-### Officer Functionality
+### 3. Authentication and Security
 
-- Officer login
-- Department assignment
-- Basic protected officer dashboard endpoint
+- JWT-based authentication.
+- Argon2id password hashing.
+- Token signature verification.
+- Token expiration validation.
+- Database-backed role verification.
+- Protected API endpoints.
+- Citizen ownership restrictions.
+- Officer assignment restrictions.
+- Pydantic request validation.
+- Environment-based secret management.
+- Centralized exception handling.
+- CORS configuration.
+- Inactive account rejection.
+- Duplicate account prevention.
+
+### 4. Intelligent Complaint Classification
+
+CivicAI uses a rule-first classification approach with an ML prediction fallback.
+
+Capabilities include:
+
+- Complaint intent identification.
+- Rule-based classification.
+- Machine-learning prediction fallback.
+- Prediction confidence evaluation.
+- Department recommendation.
+- User confirmation for uncertain predictions.
+- Classification support for complaint registration.
+
+Rule-based routing and ML prediction are separate mechanisms and should not be confused with one another.
+
+### 5. AI Knowledge Assistant and RAG
+
+The knowledge assistant provides retrieval-based support for municipal grievance information.
+
+Implemented capabilities include:
+
+- Knowledge document retrieval.
+- Semantic similarity-based retrieval.
+- Configurable retrieval thresholds.
+- Top-K passage selection.
+- Retrieval-augmented response generation.
+- Source validation for generated answers.
+- Retrieval-only fallback.
+- Optional OpenAI-compatible chat-completions integration.
+- Configurable generation timeout and token limits.
+
+External AI generation is configuration-dependent. Docker Compose disables the external AI provider by default. An API key or external model service is not included automatically.
+
+AI-generated information is advisory and should be checked against its supporting sources.
+
+### 6. Geographic Information
+
+- Geographic complaint coordinates.
+- Coordinate validation.
+- Map-oriented complaint visualization.
+- Leaflet-based map components.
+- OpenStreetMap integration.
+- Geographic complaint information in the frontend.
+
+### 7. Attachments and File Management
+
+- Complaint attachment support.
+- Backend attachment storage.
+- Persistent attachment storage in Docker deployments.
+- Configurable attachment storage location.
+
+### 8. Analytics and Notifications
+
+- Complaint analytics.
+- Administrative monitoring.
+- In-app notifications.
+- Complaint status-related updates.
+- Operational health endpoints.
+
+---
+
+## System Architecture
+
+CivicAI follows a modular monolith architecture with layered backend responsibilities.
+
+The frontend communicates with a versioned REST API. Backend API routers delegate application operations to services and repositories, with SQLAlchemy managing persistence.
+
+```text
+                  CITIZEN / ADMIN / OFFICER
+                            |
+                            v
+                 React + TypeScript Frontend
+                            |
+                     HTTP / JSON API
+                            |
+                            v
+                    FastAPI Application
+                            |
+              +-------------+-------------+
+              |             |             |
+              v             v             v
+          Authentication  Complaint     AI / ML
+          & Authorization Management    Services
+              |             |             |
+              +-------------+-------------+
+                            |
+                            v
+                      Service Layer
+                            |
+                            v
+                   Repository Interfaces
+                            |
+                            v
+                  Repository Implementations
+                            |
+                            v
+                     SQLAlchemy ORM
+                            |
+                            v
+                   SQLite / PostgreSQL
+```
+
+### Containerized Deployment Architecture
+
+```text
+                       Browser
+                          |
+                          v
+                    Nginx Frontend
+                          |
+                          v
+                    FastAPI Backend
+                          |
+                          v
+                       PostgreSQL
+
+                Alembic Migration Job
+                runs before backend startup
+
+                Persistent Docker Volumes
+                - PostgreSQL data
+                - Complaint attachments
+```
+
+### Architecture Characteristics
+
+- Modular monolith rather than distributed microservices.
+- Separation of API, service, repository, and persistence responsibilities.
+- Versioned REST API.
+- Centralized configuration and logging.
+- Database migration management through Alembic.
+- Role-based and resource-level authorization.
+- Configurable AI provider integration.
+- Containerized deployment with health checks.
+
+---
 
 ## Technology Stack
 
@@ -78,95 +236,134 @@ Development stage: Phase 2 — Database and Authentication
 | Programming language | Python |
 | Backend framework | FastAPI |
 | ASGI server | Uvicorn |
+| Request validation | Pydantic |
 | ORM | SQLAlchemy |
-| Development database | SQLite |
 | Database migrations | Alembic |
-| Input validation | Pydantic |
+| Development database | SQLite |
+| Container database | PostgreSQL |
+| Database driver | Psycopg |
 | Authentication | PyJWT |
-| Password security | Argon2id and pwdlib |
-| Automated testing | Pytest |
-| Version control | Git |
-| API documentation | Swagger UI and ReDoc |
+| Password hashing | Argon2id, pwdlib |
+| Frontend library | React |
+| Frontend language | TypeScript |
+| Frontend build tool | Vite |
+| Frontend routing | React Router |
+| Maps | Leaflet, React-Leaflet |
+| Map data | OpenStreetMap |
+| AI/ML | PyTorch, Transformers, Sentence Transformers |
+| Knowledge retrieval | Semantic retrieval and RAG |
+| Testing - Backend | Pytest, FastAPI TestClient |
+| Testing - Frontend | Vitest, Testing Library |
+| Frontend linting | Oxlint |
+| Containers | Docker, Docker Compose |
+| Web server | Nginx |
+| CI/CD | GitHub Actions |
+| Dependency security | pip-audit and automated security checks |
+| Version control | Git and GitHub |
 
-PostgreSQL support is planned for deployment and has not yet been integration-tested.
+---
 
-## System Architecture
-
-CivicAI follows a modular monolith architecture with a layered backend.
-
-```text
-Client
-    |
-REST API Layer
-    |
-Authentication and Authorization
-    |
-Service Layer
-    |
-Repository Interfaces
-    |
-Repository Implementations
-    |
-SQLAlchemy ORM
-    |
-Database
-```
-
-## Project Structure
+## Repository Structure
 
 ```text
 CivicAI/
+│
+├── .github/
+│   └── workflows/
+│       ├── ci.yml
+│       ├── security.yml
+│       ├── docker-validation.yml
+│       └── release.yml
+│
 ├── backend/
 │   ├── app/
 │   │   ├── api/
 │   │   │   ├── dependencies.py
 │   │   │   └── v1/
-│   │   │       ├── admin.py
-│   │   │       ├── auth.py
-│   │   │       ├── departments.py
-│   │   │       ├── health.py
-│   │   │       ├── officers.py
-│   │   │       └── router.py
+│   │   │
+│   │   ├── ai/
 │   │   ├── core/
 │   │   ├── database/
-│   │   ├── interfaces/
+│   │   ├── knowledge/
+│   │   ├── ml/
 │   │   ├── models/
+│   │   ├── interfaces/
 │   │   ├── repositories/
 │   │   ├── schemas/
 │   │   ├── scripts/
 │   │   ├── services/
 │   │   └── main.py
+│   │
 │   ├── migrations/
-│   │   └── versions/
 │   ├── tests/
-│   │   ├── conftest.py
-│   │   ├── test_auth.py
-│   │   └── test_health.py
 │   └── requirements.txt
-├── .env.example
-├── .gitignore
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── layouts/
+│   │   ├── pages/
+│   │   └── tests/
+│   │
+│   ├── public/
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── Dockerfile
+│   └── vite.config.ts
+│
+├── docs/
+│   ├── complaint-api.md
+│   ├── complaint-management.md
+│   ├── database-design.md
+│   ├── testing.md
+│   └── phase-3-release-notes.md
+│
+├── Dockerfile
+├── compose.yaml
 ├── alembic.ini
+├── .env.example
+├── .env.docker.example
+├── .gitignore
 ├── pytest.ini
 └── README.md
 ```
 
-## Installation
+*The structure above summarizes the main repository areas; individual files and modules may evolve.*
 
-The backend has been tested using Python 3.14.5 on Windows.
+---
 
-### 1. Create a virtual environment
+## Getting Started — Local Development
+
+### Prerequisites
+
+Install the following:
+
+- Python compatible with the backend requirements.
+- Node.js compatible with the frontend toolchain.
+- npm.
+- Git.
+
+Docker is optional for local development and required for the containerized deployment workflow.
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/manjunath-novus/CivicAI.git
+cd CivicAI
+```
+
+### 2. Create a Python virtual environment
+
+Windows CMD:
 
 ```cmd
 python -m venv .venv
-```
-
-### 2. Activate the virtual environment
-
-```cmd
 .venv\Scripts\activate
 ```
 
-### 3. Install dependencies
+### 3. Install backend dependencies
+
+From the repository root:
 
 ```cmd
 python -m pip install -r backend\requirements.txt
@@ -178,15 +375,21 @@ python -m pip install -r backend\requirements.txt
 copy .env.example .env
 ```
 
-Generate a secure JWT secret:
+Generate a strong JWT secret:
 
 ```cmd
 python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-Open `.env` and assign the generated value to `JWT_SECRET_KEY`.
+Add the generated value to `.env`:
 
-Never commit the actual `.env` file to version control.
+```env
+JWT_SECRET_KEY=your_generated_secret
+```
+
+Review the other configuration values before starting the application.
+
+**Never commit `.env` or real credentials to Git.**
 
 ### 5. Apply database migrations
 
@@ -194,236 +397,205 @@ Never commit the actual `.env` file to version control.
 python -m alembic upgrade head
 ```
 
-Verify migration consistency:
+Verify the migration state:
 
 ```cmd
 python -m alembic current
 python -m alembic check
 ```
 
-### 6. Create an administrator
-
-```cmd
-python -m backend.app.scripts.create_admin
-```
-
-Enter the requested administrator details and choose a strong password.
-
-### 7. Start the application
+### 6. Start the backend
 
 ```cmd
 python -m uvicorn backend.app.main:app --reload
 ```
 
-## Application URLs
+### 7. Start the frontend
 
-| Resource | URL |
-|---|---|
-| Application | http://127.0.0.1:8000 |
-| Swagger UI | http://127.0.0.1:8000/docs |
-| ReDoc | http://127.0.0.1:8000/redoc |
-| Health API | http://127.0.0.1:8000/api/v1/health |
-| OpenAPI schema | http://127.0.0.1:8000/openapi.json |
-
-## REST API Endpoints
-
-| Method | Endpoint | Access |
-|---|---|---|
-| GET | / | Public |
-| GET | /api/v1/health | Public |
-| GET | /api/v1/info | Public |
-| POST | /api/v1/auth/register | Public |
-| POST | /api/v1/auth/login | Public |
-| GET | /api/v1/auth/me | Authenticated |
-| GET | /api/v1/departments | Authenticated |
-| GET | /api/v1/admin/dashboard | Administrator |
-| GET | /api/v1/admin/users | Administrator |
-| POST | /api/v1/admin/departments | Administrator |
-| POST | /api/v1/admin/officers | Administrator |
-| GET | /api/v1/officers/dashboard | Officer |
-
-## User Roles
-
-### Citizen
-
-- Register and authenticate
-- Retrieve personal profile
-- View municipal departments
-
-### Administrator
-
-- Authenticate securely
-- Access administrator endpoints
-- View registered users
-- Create departments
-- Create officer accounts
-
-### Officer
-
-- Authenticate securely
-- Access officer endpoints
-- Retrieve assigned department information through profile and dashboard responses
-
-## Default Municipal Departments
-
-1. Road Maintenance
-2. Solid Waste Management
-3. Electrical
-4. Water Supply
-5. Drainage
-6. Health and Sanitation
-7. Public Works
-8. General Administration
-
-## Database Schema
-
-The currently implemented application models are:
-
-- User
-- Department
-
-Alembic manages database schema revisions.
-
-Database constraints enforce unique email addresses, unique phone numbers, valid user roles and officer department assignments.
-
-## Automated Testing
-
-Run all automated tests:
+Open a separate terminal:
 
 ```cmd
-python -m pytest
+cd frontend
+npm ci
+npm run dev
 ```
 
-Run authentication tests:
+Vite displays the local frontend URL when the development server starts.
+
+### 8. Run the production frontend build
+
+From the frontend directory:
 
 ```cmd
-python -m pytest backend/tests/test_auth.py -v
+npm run build
 ```
-
-Run backend foundation tests:
-
-```cmd
-python -m pytest backend/tests/test_health.py -v
-```
-
-### Verified Test Results
-
-As of December 14, 2026:
-
-| Test category | Passed |
-|---|---:|
-| Backend foundation | 9 |
-| Password security | 2 |
-| Citizen registration | 8 |
-| Login authentication | 3 |
-| JWT authentication | 4 |
-| Administrator authorization | 3 |
-| Department management | 3 |
-| Officer management | 4 |
-| Database security | 2 |
-| Total | 38 |
-
-Latest verified execution:
-
-```text
-38 passed in 7.57s
-```
-
-Test pass rate: 100%.
-
-Authentication integration tests use isolated temporary SQLite databases and FastAPI dependency overrides.
-
-Test pass rate does not represent source code coverage.
-
-## Development Roadmap
-
-- [x] Phase 1 — Project foundation
-- [x] Phase 2 — Database and authentication
-- [ ] Phase 3 — Complaint management
-- [ ] Phase 4 — Intelligent chatbot
-- [ ] Phase 5 — Machine learning and NLP
-- [ ] Phase 6 — React frontend development
-- [ ] Phase 7 — Administrator and officer portals
-- [ ] Phase 8 — Maps and image uploads
-- [ ] Phase 9 — Advanced AI, multilingual NLP and RAG
-- [ ] Phase 10 — Analytics and notifications
-- [ ] Phase 11 — Testing and security
-- [ ] Phase 12 — Deployment and documentation
-
-## Planned AI Features
-
-- Natural language complaint registration
-- Intent recognition
-- Automatic complaint classification
-- Department assignment
-- Priority prediction
-- Sentiment analysis
-- Semantic duplicate detection
-- Multilingual assistance in English, Kannada and Hindi
-- Retrieval-augmented generation
-- Explainable predictions
-- Human-in-the-loop feedback
-
-These AI features are planned and have not yet been implemented.
-
-## Planned Frontend
-
-- React
-- TypeScript
-- Tailwind CSS
-- Leaflet
-- OpenStreetMap
-- Citizen portal
-- Administrator portal
-- Officer portal
-- Complaint analytics dashboard
-
-## Security and Privacy
-
-- Passwords are stored as Argon2id hashes.
-- JWT access tokens expire according to application configuration.
-- Protected endpoints enforce database-backed user roles.
-- Public registration cannot assign privileged user roles.
-- Secrets are loaded from environment variables.
-- Local database files and environment secrets are excluded from Git.
-
-Production security features such as rate limiting, password recovery, refresh token management, token revocation, HTTPS and email verification remain pending.
-
-Use fictional demonstration data only.
-
-## Project Status
-
-CivicAI is under active development.
-
-The backend foundation, database management and authentication functionality have been implemented and tested.
-
-The next major development phase is municipal complaint management.
 
 ---
 
-## Phase 3 — Municipal Complaint Management
+## Docker Compose Deployment
 
-CivicAI provides a role-based municipal grievance management
-system that connects citizens, administrators and municipal
-officers through a structured complaint lifecycle.
+CivicAI supports a containerized deployment using PostgreSQL, FastAPI, Alembic, and Nginx.
 
-### Implemented Features
+### Container Services
 
-- Authenticated municipal complaint registration.
-- Unique complaint tracking references.
-- Rule-based department routing.
-- Administrator-controlled officer assignment.
-- Complaint priority management.
-- Officer investigation and resolution workflows.
-- Citizen complaint closure and reopening.
-- Complaint status history and actor tracking.
-- Complaint searching, filtering and pagination.
-- Geographic coordinate validation.
-- Role-based and resource-level authorization.
-- Transaction rollback and data consistency protection.
-- Automated API integration and regression testing.
+| Service | Responsibility |
+|---|---|
+| `db` | PostgreSQL database |
+| `migrate` | Applies Alembic migrations |
+| `backend` | Runs the FastAPI application |
+| `frontend` | Serves the production frontend through Nginx |
 
-### Complaint Lifecycle
+### 1. Configure Docker environment
+
+From the repository root:
+
+```cmd
+copy .env.docker.example .env
+```
+
+Generate strong values for:
+
+- `POSTGRES_PASSWORD`
+- `JWT_SECRET_KEY`
+
+Replace all placeholders in `.env`.
+
+### 2. Start the application
+
+```bash
+docker compose up --build -d
+```
+
+### 3. Inspect container health
+
+```bash
+docker compose ps
+```
+
+### 4. Inspect application logs
+
+```bash
+docker compose logs -f
+```
+
+To inspect individual services:
+
+```bash
+docker compose logs backend
+docker compose logs frontend
+docker compose logs db
+docker compose logs migrate
+```
+
+### 5. Access the application
+
+Default frontend address:
+
+```text
+http://127.0.0.1:8080
+```
+
+The host port can be changed using `CIVICAI_HTTP_PORT`.
+
+### 6. Stop the application
+
+```bash
+docker compose down
+```
+
+To remove persistent database and attachment volumes:
+
+```bash
+docker compose down -v
+```
+
+> **Warning:** The `-v` option permanently deletes the Compose-managed database and attachment data.
+
+### Containerization Features
+
+- PostgreSQL 17.
+- Automated Alembic migration job.
+- Service health checks.
+- Startup dependency conditions.
+- Persistent named volumes.
+- Internal Docker network.
+- Non-root backend runtime user.
+- Nginx production frontend.
+- CPU-only PyTorch installation.
+- Backend and frontend container separation.
+
+The Compose deployment disables external AI generation by default. Configure an AI provider separately if generation is required.
+
+---
+
+## Configuration
+
+### Local Configuration
+
+The `.env.example` file documents the local backend configuration.
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | SQLAlchemy database connection |
+| `JWT_SECRET_KEY` | JWT signing secret |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | Access-token lifetime |
+| `CORS_ORIGINS` | Permitted frontend origins |
+| `CIVICAI_AI_ENABLED` | Enable or disable AI generation |
+| `CIVICAI_AI_BASE_URL` | OpenAI-compatible API base URL |
+| `CIVICAI_AI_API_KEY` | External provider credential |
+| `CIVICAI_AI_MODEL` | Provider model identifier |
+| `CIVICAI_AI_TIMEOUT` | Provider request timeout |
+| `CIVICAI_AI_MAX_TOKENS` | Maximum generation tokens |
+| `CIVICAI_AI_TOP_K` | Maximum retrieved passages |
+| `CIVICAI_AI_MIN_SCORE` | Retrieval similarity threshold |
+
+The Docker environment template additionally contains:
+
+- `POSTGRES_DB`
+- `POSTGRES_USER`
+- `POSTGRES_PASSWORD`
+- `CIVICAI_HTTP_PORT`
+
+---
+
+## API Documentation
+
+FastAPI generates interactive API documentation automatically.
+
+When the backend is running:
+
+| Resource | URL |
+|---|---|
+| Application | `http://127.0.0.1:8000` |
+| Swagger UI | `http://127.0.0.1:8000/docs` |
+| ReDoc | `http://127.0.0.1:8000/redoc` |
+| OpenAPI schema | `http://127.0.0.1:8000/openapi.json` |
+| Health endpoint | `/api/v1/health` |
+| Readiness endpoint | `/api/v1/health/ready` |
+
+### API Modules
+
+The versioned API is organized around application responsibilities, including:
+
+- Authentication.
+- User management.
+- Department management.
+- Complaint management.
+- Officer operations.
+- Administrator operations.
+- AI and chatbot capabilities.
+- Knowledge retrieval.
+- Analytics.
+- Notifications.
+- Health and readiness checks.
+
+For the detailed complaint API contract, see [Complaint API Reference](docs/complaint-api.md).
+
+---
+
+## Complaint Lifecycle
+
+The complaint workflow supports structured transitions between operational states.
 
 ```mermaid
 stateDiagram-v2
@@ -440,48 +612,242 @@ stateDiagram-v2
     Rejected --> [*]
 ```
 
-### Complaint API Overview
+The backend validates permitted lifecycle transitions and records complaint status history.
 
-| Module | Endpoints |
-|---|---:|
-| Citizen Complaint APIs | 6 |
-| Administrator Complaint APIs | 6 |
-| Municipal Officer Complaint APIs | 4 |
-| Total Complaint APIs | 16 |
+The workflow provides traceability across citizen submissions, administrator actions, and officer updates.
 
-### Documentation
+---
 
-- [Complaint Management Architecture](docs/complaint-management.md)
-- [Complaint REST API Reference](docs/complaint-api.md)
-- [Database Design](docs/database-design.md)
-- [Automated Testing Guide](docs/testing.md)
-- [Phase 3 Release Notes](docs/phase-3-release-notes.md)
+## Database Design
 
-### Run Automated Tests
+CivicAI uses SQLAlchemy ORM and Alembic to manage relational persistence.
+
+Supported database configurations:
+
+- SQLite for local development.
+- PostgreSQL for Docker Compose deployment.
+
+The database layer supports:
+
+- Relational models.
+- Foreign key relationships.
+- Unique constraints.
+- Indexes.
+- Transaction management.
+- Migration versioning.
+- Database-backed authorization.
+- Persistent complaint attachments through separate storage.
+
+The application includes user, department, complaint, and supporting operational data models.
+
+For more information, see [Database Design](docs/database-design.md).
+
+---
+
+## Testing and Quality Assurance
+
+Testing is performed at both backend and frontend levels.
+
+### Backend Tests
+
+Run the complete backend suite:
 
 ```bash
-python -m pytest
+python -m pytest backend/tests -q
 ```
 
-Run end-to-end complaint integration tests:
+### Frontend Tests
+
+From the `frontend` directory:
 
 ```bash
-python -m pytest backend/tests/test_complaint_e2e.py -v
+npm test
 ```
 
-Run security and reliability tests:
+### Frontend Lint
 
 ```bash
-python -m pytest backend/tests/test_complaint_reliability.py -v
+npm run lint
 ```
 
-### Current Development Status
+### Frontend Production Build
 
-- Phase 1: Project Foundation — Completed
-- Phase 2: Database and Authentication — Completed
-- Phase 3: Complaint Management — Completed
-- Phase 4: Intelligent Grievance Chatbot — Upcoming
+```bash
+npm run build
+```
 
-CivicAI is currently an educational municipal grievance
-management prototype. Demonstration accounts and complaints
-use fictional data. It is not an official municipal service.
+### Latest Locally Reported Verification
+
+| Check | Reported result |
+|---|---|
+| Backend tests | 747 passed |
+| Frontend tests | 205 passed, 16 files |
+| Frontend lint | 0 errors |
+| Frontend production build | Passed |
+
+The backend test execution was previously reported as:
+
+```text
+747 passed in 263.45s
+```
+
+These are locally reported results from the development verification. GitHub Actions provides a separate CI validation process.
+
+Passing tests do not establish complete code coverage, production readiness, or a security certification.
+
+For additional details, see [Automated Testing Guide](docs/testing.md).
+
+---
+
+## Continuous Integration and Security
+
+CivicAI uses GitHub Actions to automate quality checks.
+
+### CI Pipeline
+
+The CI workflow includes:
+
+1. Backend dependency installation.
+2. CPU-only PyTorch verification.
+3. Dependency consistency checks.
+4. Database migration validation.
+5. Backend regression tests.
+6. Frontend dependency installation.
+7. Frontend regression tests.
+8. Frontend linting.
+9. Production frontend build.
+10. Python dependency vulnerability auditing.
+11. Docker and PostgreSQL validation.
+12. A consolidated quality gate.
+
+### Security Practices
+
+- Dependency vulnerability auditing.
+- Isolated security auditor environment.
+- Generated test credentials.
+- Secret masking in CI.
+- Restricted GitHub Actions permissions.
+- Disabled checkout credential persistence.
+- Environment-based application secrets.
+- Non-root backend container execution.
+- Database and attachment persistence.
+- Role-based authorization.
+- Password hashing using Argon2id.
+
+Automated security checks reduce risk but do not replace a comprehensive manual security assessment.
+
+---
+
+## Documentation
+
+Additional technical documentation is maintained in the `docs/` directory.
+
+| Document | Description |
+|---|---|
+| [Complaint Management Architecture](docs/complaint-management.md) | Complaint workflow and application design |
+| [Complaint API Reference](docs/complaint-api.md) | Complaint REST API documentation |
+| [Database Design](docs/database-design.md) | Relational database design |
+| [Automated Testing Guide](docs/testing.md) | Test execution and verification |
+| [Phase 3 Release Notes](docs/phase-3-release-notes.md) | Complaint management implementation notes |
+
+---
+
+## Development Roadmap — All 12 Phases
+
+The planned development roadmap has been completed.
+
+| Phase | Development area | Status |
+|---|---|---|
+| 1 | Project foundation | Completed |
+| 2 | Database and authentication | Completed |
+| 3 | Municipal complaint management | Completed |
+| 4 | Intelligent grievance chatbot | Completed |
+| 5 | Machine learning and NLP | Completed |
+| 6 | React frontend development | Completed |
+| 7 | Administrator and officer portals | Completed |
+| 8 | Maps and image uploads | Completed |
+| 9 | Advanced AI, multilingual NLP and RAG | Completed |
+| 10 | Analytics and notifications | Completed |
+| 11 | Testing and security | Completed |
+| 12 | Deployment and documentation | Completed |
+
+**Project milestone:** All 12 planned development phases have been completed.
+
+---
+
+## Engineering Highlights
+
+CivicAI demonstrates several practical software engineering concepts:
+
+- Modular monolith architecture.
+- Layered backend design.
+- Repository and service separation.
+- REST API versioning.
+- JWT authentication and RBAC.
+- Resource-level authorization.
+- SQLAlchemy and Alembic database management.
+- Transactional complaint workflows.
+- Rule-based and ML-assisted classification.
+- Semantic knowledge retrieval.
+- Retrieval-augmented generation.
+- Optional external AI provider integration.
+- React and TypeScript frontend development.
+- Geographic data visualization.
+- Automated backend and frontend testing.
+- Dependency security auditing.
+- Docker-based deployment.
+- CI quality gates.
+
+The project demonstrates how conventional application engineering and AI-assisted workflows can be combined in a practical civic technology application.
+
+---
+
+## Limitations and Responsible Use
+
+CivicAI is an academic and portfolio prototype.
+
+The following considerations apply:
+
+- It is not an official municipal government service.
+- It must not be used as a substitute for official emergency or grievance reporting channels.
+- Demonstration data should be fictional.
+- AI-generated answers and predictions may be incorrect.
+- Human verification is important for consequential complaint decisions.
+- External AI generation requires separate provider configuration.
+- Production deployment requires appropriate HTTPS, infrastructure hardening, backup, monitoring, privacy, and operational policies.
+- A successful test suite is not proof of production readiness.
+
+---
+
+## Future Improvements
+
+Although the 12 planned phases are complete, possible extensions include:
+
+- Production-grade deployment and monitoring.
+- Expanded multilingual evaluation.
+- Additional model evaluation and benchmarking.
+- More comprehensive accessibility testing.
+- Advanced operational analytics.
+- External municipal system integrations.
+- More extensive end-to-end testing.
+- Production-grade backup and disaster recovery.
+
+These are possible future enhancements, not unfinished items in the original 12-phase roadmap.
+
+---
+
+## License
+
+No license is currently specified in this README. Check the repository's licensing status before reusing, modifying, or redistributing the project.
+
+---
+
+## Author and Repository
+
+**GitHub Repository:** [manjunath-novus/CivicAI](https://github.com/manjunath-novus/CivicAI)
+
+---
+
+<p align="center">
+  **CivicAI — Making Municipal Grievance Management Smarter, More Transparent, and More Accessible.**
+</p>
