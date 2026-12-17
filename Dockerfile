@@ -43,6 +43,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+RUN python -m pip install \
+    --no-cache-dir \
+    --upgrade \
+    "setuptools==84.2.1"
+
 RUN groupadd --gid 10001 civicai \
     && useradd \
         --uid 10001 \

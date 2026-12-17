@@ -22,9 +22,11 @@ RUN npm run build
 # Stage 2: Nginx static frontend
 # ==========================================
 
-FROM nginx:stable-alpine AS runtime
+FROM nginx:stable-bookworm AS runtime
 
-RUN apk update && apk upgrade --no-cache
+RUN apt-get update \
+    && apt-get upgrade -y \
+    && rm -rf /var/lib/apt/lists/*
 
 COPY nginx.conf \
     /etc/nginx/conf.d/default.conf
