@@ -1,4 +1,4 @@
-FROM python:3.14-slim AS dependencies
+FROM python:3.14-slim-trixie AS dependencies
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -35,13 +35,17 @@ RUN python -c "import torch; assert torch.version.cuda is None; print('CPU-only 
 # Runtime stage
 # ==========================================
 
-FROM python:3.14-slim AS runtime
+FROM python:3.14-slim-trixie AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH="/opt/venv/bin:$PATH"
 
 WORKDIR /app
+
+RUN apt-get update \
+    && apt-get upgrade -y \
+    && rm -rf /var/lib/apt/lists/*
 
 RUN groupadd --gid 10001 civicai \
     && useradd \
@@ -57,6 +61,15 @@ RUN groupadd --gid 10001 civicai \
 COPY --from=dependencies \
     /opt/venv \
     /opt/venv
+
+RUN /usr/local/bin/python -m pip install \
+    --no-cache-dir \
+    --upgrade \
+    "setuptools==84.2.1" \
+    && /opt/venv/bin/python -m pip install \
+    --no-cache-dir \
+    --upgrade \
+    "setuptools==84.2.1"
 
 COPY --chown=civicai:civicai \
     backend \
