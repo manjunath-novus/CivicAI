@@ -22,11 +22,9 @@ RUN npm run build
 # Stage 2: Nginx static frontend
 # ==========================================
 
-FROM nginx:stable-trixie AS runtime
+FROM nginx:stable-alpine AS runtime
 
-RUN apt-get update \
-    && apt-get upgrade -y \
-    && rm -rf /var/lib/apt/lists/*
+RUN apk upgrade --no-cache
 
 COPY nginx.conf \
     /etc/nginx/conf.d/default.conf
