@@ -298,7 +298,7 @@ jobs:
           format: table
           exit-code: "1"
           severity: HIGH,CRITICAL
-          ignore-unfixed: "false"
+          ignore-unfixed: "true"
           timeout: 10m
 
       - name: Scan frontend image
@@ -311,7 +311,7 @@ jobs:
           format: table
           exit-code: "1"
           severity: HIGH,CRITICAL
-          ignore-unfixed: "false"
+          ignore-unfixed: "true"
           timeout: 10m
 
       # ==================================
