@@ -176,3 +176,17 @@ Rollback tests verify that simulated history write failures do not leave partial
 Development databases contain fictional demonstration data.
 
 Database files, environment secrets and database backups must not be committed to the repository.
+
+## Complaint write concurrency
+
+Each complaint has a non-null integer `version_id`, initially 1. SQLAlchemy includes the
+version it read in the predicate of its ORM updates and advances it on a successful
+write. If another transaction changes the complaint first, the stale write matches
+no row and raises a concurrency error. The service rolls back the entire operation
+(including any history and notification inserts) and returns HTTP 409. The client
+should refresh the complaint and reconsider the action against its current state.
+
+The Alembic revision adds the column with a constant default to backfill existing
+complaints. This protects overlapping ORM writes, not arbitrary direct SQL or bulk
+updates that bypass ORM version checking. It does not yet expose versions as HTTP
+ETags or detect stale decisions made before a later request starts.

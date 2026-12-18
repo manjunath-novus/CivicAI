@@ -11,7 +11,8 @@ from sqlalchemy import (
     ForeignKey,
     Integer,
     String,
-    Text
+    Text,
+    text
 )
 
 from sqlalchemy.orm import (
@@ -233,6 +234,16 @@ class Complaint(Base):
 
         primary_key=True
     )
+
+    # SQLAlchemy includes this counter in ORM UPDATE/DELETE predicates.
+    # Competing writers reading the same version cannot both commit a change.
+    version_id: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        server_default=text("1"),
+    )
+
+    __mapper_args__ = {"version_id_col": version_id}
 
     # ------------------------------------------
     # PUBLIC COMPLAINT REFERENCE

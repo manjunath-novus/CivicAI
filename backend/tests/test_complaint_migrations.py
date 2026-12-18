@@ -619,3 +619,67 @@ def test_migration_matches_orm_metadata(
     )
 
     assert "No new upgrade operations detected" in output
+
+def test_version_migration_preserves_existing_complaint(migration_database_url):
+    """An existing row receives version 1 without losing complaint data."""
+    previous_revision = "0e696332c0d6"
+    run_alembic(migration_database_url, "upgrade", previous_revision)
+
+    engine = create_engine(migration_database_url)
+    try:
+        with engine.begin() as connection:
+            connection.execute(text("""
+                INSERT INTO users
+                    (name, email, phone, password_hash, role, is_active, created_at)
+                VALUES
+                    ('Existing Citizen', 'version@example.com', '9876541234',
+                     'test-only-placeholder', 'citizen', 1, '2026-12-14 10:30:00')
+            """))
+            connection.execute(text("""
+                INSERT INTO complaints
+                    (reference_id, citizen_id, department_id, title,
+                     description, category, priority, status, address,
+                     created_at, updated_at)
+                VALUES
+                    ('CIV-VERSION-TEST',
+                     (SELECT id FROM users WHERE email = 'version@example.com'),
+                     (SELECT MIN(id) FROM departments),
+                     'Existing pothole', 'Preserve this report', 'pothole',
+                     'medium', 'pending', 'Fictional Street',
+                     '2026-12-14 10:30:00', '2026-12-14 10:30:00')
+            """))
+
+        run_alembic(migration_database_url, "upgrade", "head")
+
+        with engine.connect() as connection:
+            result = connection.execute(text("""
+                SELECT title, status, version_id FROM complaints
+                WHERE reference_id = 'CIV-VERSION-TEST'
+            """)).one()
+            assert tuple(result) == ("Existing pothole", "pending", 1)
+
+        properties = {
+            column["name"]: column
+            for column in inspect(engine).get_columns("complaints")
+        }
+        assert not properties["version_id"]["nullable"]
+
+        run_alembic(migration_database_url, "downgrade", previous_revision)
+        assert "version_id" not in {
+            column["name"] for column in inspect(engine).get_columns("complaints")
+        }
+        with engine.connect() as connection:
+            result = connection.execute(text("""
+                SELECT title, status FROM complaints
+                WHERE reference_id = 'CIV-VERSION-TEST'
+            """)).one()
+            assert tuple(result) == ("Existing pothole", "pending")
+
+        run_alembic(migration_database_url, "upgrade", "head")
+        with engine.connect() as connection:
+            assert connection.scalar(text("""
+                SELECT version_id FROM complaints
+                WHERE reference_id = 'CIV-VERSION-TEST'
+            """)) == 1
+    finally:
+        engine.dispose()
