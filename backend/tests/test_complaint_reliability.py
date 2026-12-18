@@ -780,3 +780,102 @@ def test_status_update_rolls_back_when_history_fails(
     assert history[-1]["previous_status"] == "pending"
 
     assert history[-1]["new_status"] == "rejected"
+
+def test_stale_assignment_cannot_overwrite_rejection(
+    test_session_factory, created_complaint
+):
+    """Two sessions read pending; the losing assignment must roll back."""
+    from backend.app.core.exceptions import ConflictException
+    from backend.app.models import Notification
+    from backend.app.schemas.complaint import ComplaintAssign
+
+    complaint_id = created_complaint["id"]
+    with test_session_factory() as setup:
+        row = setup.get(Complaint, complaint_id)
+        officer = User(
+            name="Concurrent Test Officer",
+            email="concurrent-officer@example.com",
+            phone="9876500012",
+            password_hash="test-only-not-used-for-authentication",
+            role="officer",
+            department_id=row.department_id,
+            is_active=True,
+        )
+        setup.add(officer)
+        setup.commit()
+        officer_id = officer.id
+        admin_id = setup.scalar(select(User.id).where(User.role == "admin"))
+
+    with test_session_factory() as loser, test_session_factory() as winner:
+        # Keep both ORM objects alive, so neither service silently rereads
+        # the complaint between status validation and its write.
+        stale = loser.get(Complaint, complaint_id)
+        fresh = winner.get(Complaint, complaint_id)
+        assert stale.status == fresh.status == "pending"
+
+        winning_service, _ = build_service(winner)
+        losing_service, _ = build_service(loser)
+        winning_service.update_status(
+            complaint_id,
+            ComplaintStatusUpdate(status="rejected", remarks="Duplicate report"),
+            winner.get(User, admin_id),
+        )
+
+        with pytest.raises(ConflictException, match="changed by another request"):
+            losing_service.assign_officer(
+                complaint_id,
+                ComplaintAssign(officer_id=officer_id),
+                loser.get(User, admin_id),
+            )
+
+        # A successful read also proves the failed write was rolled back.
+        persisted = loser.get(Complaint, complaint_id)
+        assert persisted.status == "rejected"
+        assert persisted.officer_id is None
+        assert persisted.version_id == 2
+
+        history = loser.scalars(
+            select(ComplaintStatusHistory)
+            .where(ComplaintStatusHistory.complaint_id == complaint_id)
+            .order_by(ComplaintStatusHistory.id)
+        ).all()
+        assert [(event.previous_status, event.new_status) for event in history] == [
+            (None, "pending"),
+            ("pending", "rejected"),
+        ]
+        notifications = loser.scalars(
+            select(Notification.event_type)
+            .where(Notification.complaint_id == complaint_id)
+            .order_by(Notification.id)
+        ).all()
+        assert notifications == ["complaint_registered", "complaint_rejected"]
+
+
+def test_stale_priority_write_returns_http_409(
+    auth_client, admin_headers, test_session_factory, created_complaint, monkeypatch
+):
+    """Inject a competing commit between the request's read and flush."""
+    complaint_id = created_complaint["id"]
+    original_update = ComplaintRepository.update
+
+    def competing_update(repository, complaint):
+        with test_session_factory() as competing:
+            winner = competing.get(Complaint, complaint.id)
+            winner.priority = "critical"
+            competing.commit()
+        return original_update(repository, complaint)
+
+    monkeypatch.setattr(ComplaintRepository, "update", competing_update)
+    response = auth_client.patch(
+        f"{ADMIN_URL}/{complaint_id}/priority",
+        json={"priority": "high"},
+        headers=admin_headers,
+    )
+
+    assert response.status_code == 409, response.text
+    assert response.json()["error"]["code"] == "CONFLICT"
+    assert "changed by another request" in response.json()["error"]["message"]
+    with test_session_factory() as verify:
+        current = verify.get(Complaint, complaint_id)
+        assert current.priority == "critical"
+        assert current.version_id == 2

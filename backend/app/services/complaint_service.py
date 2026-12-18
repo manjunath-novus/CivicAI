@@ -6,6 +6,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 
 from sqlalchemy.orm import object_session
+from sqlalchemy.orm.exc import StaleDataError
 
 from ..core.exceptions import (
     ForbiddenException,
@@ -127,6 +128,12 @@ class ComplaintService:
 
             self.complaints.commit()
 
+        except StaleDataError as exc:
+            self.complaints.rollback()
+            raise ConflictException(
+                "Complaint changed by another request. Refresh and try again."
+            ) from exc
+
         except Exception:
 
             self.complaints.rollback()
@@ -159,21 +166,6 @@ class ComplaintService:
         ComplaintPermissions.require_role(
             actor,
             role
-        )
-
-    # ------------------------------------------
-    # VALIDATE COMPLAINT ACCESS
-    # ------------------------------------------
-
-    def _ensure_access(
-        self,
-        complaint: Complaint,
-        actor: User
-    ) -> None:
-
-        ComplaintPermissions.ensure_access(
-            complaint,
-            actor
         )
 
     # ------------------------------------------

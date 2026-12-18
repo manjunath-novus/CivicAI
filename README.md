@@ -61,6 +61,7 @@ CivicAI combines conventional backend engineering with AI-assisted functionality
 - Geographic coordinate validation.
 - Complaint ownership and resource-level authorization.
 - Transaction management and rollback protection.
+- Optimistic version checks prevent overlapping complaint writes from silently overwriting changes; conflicting requests return HTTP 409.
 
 ### 2. Role-Based Application
 
