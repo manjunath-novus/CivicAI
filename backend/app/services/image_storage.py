@@ -239,6 +239,7 @@ def save_image(
     root = storage_root()
 
     root.mkdir(
+        mode=0o700,
         parents=True,
         exist_ok=True,
     )
@@ -250,9 +251,13 @@ def save_image(
     created = False
 
     try:
-        # Exclusive creation prevents overwriting an
-        # existing attachment with the same identifier.
-        with path.open("xb") as file:
+        # Create new evidence with owner-only permissions on POSIX.
+        # Exclusive creation still prevents overwriting an existing file.
+        with open(
+            path,
+            "xb",
+            opener=lambda name, flags: os.open(name, flags, 0o600),
+        ) as file:
             created = True
             file.write(image.data)
 
