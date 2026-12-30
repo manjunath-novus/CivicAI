@@ -114,7 +114,7 @@ Use [the local template](.env.example) or [the Docker template](.env.docker.exam
 
 ## Local development
 
-Use Python, Node.js, and npm to run the backend and frontend separately. Start in the repository root with a fresh local configuration.
+Use Python 3.15, Node.js 26, and npm to match the CI and container build runtimes. Start in the repository root with a fresh local configuration. If switching Python versions, create a new virtual environment rather than reusing one created with a different interpreter.
 
 ### Backend
 
