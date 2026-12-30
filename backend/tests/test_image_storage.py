@@ -1,3 +1,5 @@
+import os
+import stat
 from io import BytesIO
 from uuid import uuid4
 
@@ -74,6 +76,14 @@ def test_rejects_invalid_images(
         )
 
     assert exc.value.status_code == expected_status
+
+
+@pytest.mark.parametrize("image_format", ["TIFF", "GIF", "BMP"])
+def test_rejects_unsupported_image_formats(image_format):
+    with pytest.raises(HTTPException) as exc:
+        validate_image(make_image(image_format))
+
+    assert exc.value.status_code == 415
 
 
 def test_rejects_oversized_upload():
@@ -202,6 +212,17 @@ def test_stores_and_removes_image(
     remove_image(attachment_id)
 
     assert not path.exists()
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX file permissions")
+def test_new_evidence_has_private_permissions(tmp_path, monkeypatch):
+    root = tmp_path / "evidence"
+    monkeypatch.setenv("CIVICAI_ATTACHMENT_STORAGE", str(root))
+
+    path = save_image(str(uuid4()), validate_image(make_image()))
+
+    assert stat.S_IMODE(root.stat().st_mode) & 0o077 == 0
+    assert stat.S_IMODE(path.stat().st_mode) & 0o077 == 0
 
 
 def test_rejects_path_traversal():

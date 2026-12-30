@@ -134,6 +134,23 @@ def test_citizen_uploads_image(
     context.db.commit.assert_called_once()
 
 
+def test_rejects_tiff_disguised_as_png(attachment_context):
+    context = attachment_context
+    output = BytesIO()
+    Image.new("RGB", (32, 32), "blue").save(output, format="TIFF")
+
+    response = context.client.post(
+        "/api/v1/complaints/1/attachments",
+        data={"kind": "complaint_evidence"},
+        files={"file": ("evidence.png", output.getvalue(), "image/png")},
+    )
+
+    assert response.status_code == 415
+    assert list(context.storage.iterdir()) == []
+    context.db.add.assert_not_called()
+    context.db.commit.assert_not_called()
+
+
 def test_denies_other_citizen_upload(
     attachment_context,
 ):
