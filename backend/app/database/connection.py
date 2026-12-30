@@ -1,90 +1,45 @@
+"""Create database engines with shared runtime and migration settings."""
+
 from sqlalchemy import create_engine, event
+from sqlalchemy.engine import Engine, make_url
 
 from ..core.config import get_settings
-from sqlalchemy import create_engine
-from sqlalchemy.engine import make_url
-
-from backend.app.core.config import get_settings
 
 
-settings = get_settings()
+def create_database_engine(database_url: str) -> Engine:
+    """Create a configured engine without opening a database connection."""
 
-database_url = make_url(
-    str(settings.DATABASE_URL)
-)
+    url = make_url(database_url)
+    backend = url.get_backend_name()
 
-is_sqlite = (
-    database_url.get_backend_name()
-    == "sqlite"
-)
+    options = {"pool_pre_ping": True}
 
-engine_options = {
-    "pool_pre_ping": True,
-}
+    if backend == "sqlite":
+        options["connect_args"] = {"check_same_thread": False}
 
-if is_sqlite:
+    elif backend == "postgresql":
+        options.update(
+            {
+                "pool_size": 5,
+                "max_overflow": 10,
+                "pool_timeout": 10,
+                "pool_recycle": 1800,
+                "connect_args": {"connect_timeout": 5},
+            }
+        )
 
-    engine_options["connect_args"] = {
-        "check_same_thread": False,
-    }
+    engine = create_engine(url, **options)
 
-else:
-
-    engine_options.update({
-        "pool_size": 5,
-
-        "max_overflow": 10,
-
-        "pool_timeout": 10,
-
-        "pool_recycle": 1800,
-
-        "connect_args": {
-            "connect_timeout": 5,
-        },
-    })
-
-engine = create_engine(
-    database_url,
-    **engine_options,
-)
-
-def create_database_engine(database_url: str):
-
-    options = {
-        "pool_pre_ping": True
-    }
-
-    # SQLite-specific configuration
-    if database_url.startswith("sqlite"):
-
-        options["connect_args"] = {
-            "check_same_thread": False
-        }
-
-    engine = create_engine(
-        database_url,
-        **options
-    )
-
-    # Enable SQLite foreign key constraints
-    if engine.dialect.name == "sqlite":
-
+    if backend == "sqlite":
         @event.listens_for(engine, "connect")
         def enable_foreign_keys(connection, record):
-
             cursor = connection.cursor()
-
-            cursor.execute("PRAGMA foreign_keys=ON")
-
-            cursor.close()
+            try:
+                cursor.execute("PRAGMA foreign_keys=ON")
+            finally:
+                cursor.close()
 
     return engine
 
 
-settings = get_settings()
-
-
-engine = create_database_engine(
-    settings.DATABASE_URL
-)
+engine = create_database_engine(get_settings().DATABASE_URL)
