@@ -67,9 +67,23 @@ def get_settings() -> Settings:
 
     settings = Settings()
 
-    if len(settings.JWT_SECRET_KEY.get_secret_value()) < 32:
+    secret = settings.JWT_SECRET_KEY.get_secret_value()
+
+    # Padding must not count toward the minimum signing secret length.
+    # Do not modify the actual secret used to sign or verify tokens.
+    if len(secret.strip()) < 32:
         raise ValueError(
-            "JWT_SECRET_KEY must contain at least 32 characters."
+            "JWT_SECRET_KEY must contain at least 32 characters "
+            "excluding leading and trailing whitespace."
         )
+
+    if settings.ENVIRONMENT == "production":
+        if settings.DEBUG:
+            raise ValueError("DEBUG must be false in production.")
+
+        if "*" in settings.CORS_ORIGINS:
+            raise ValueError(
+                "CORS_ORIGINS must list explicit origins in production."
+            )
 
     return settings
